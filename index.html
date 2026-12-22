@@ -1,1130 +1,190 @@
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sígrid Vila Bagaria</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fdf0f3'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23f0c4cf' stroke='%23d4a0ae' stroke-width='.5'/%3E%3Ccircle cx='13' cy='13' r='4' fill='%233c2975'/%3E%3Ccircle cx='20' cy='17' r='3' fill='%234e3580'/%3E%3Ccircle cx='14' cy='20' r='2.5' fill='%234a3080'/%3E%3Ccircle cx='20' cy='11' r='2' fill='%233a2870'/%3E%3C/svg%3E">
-<meta property="og:type" content="profile">
-<meta property="og:title" content="Sígrid Vila Bagaria — Computational Pathology">
-<meta property="og:description" content="PhD candidate at UPC Image Processing Group, Barcelona. Computational pathology: molecular subtyping from H&amp;E, MRI synthesis, cell detection.">
-<meta property="og:image" content="public_demo/img/slides/TCGA-BR-6458-01Z-00-DX1.jpg">
+<meta name="description" content="PhD candidate in computational pathology at UPC, Barcelona. Move a lens over a real tumour, or try to beat my models at their own job.">
+<meta name="theme-color" content="#dfe3ee">
+<link rel="canonical" href="https://sigrid.cat/">
+<link rel="icon" type="image/svg+xml" href="site/icon.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sigrid.cat/">
+<meta property="og:title" content="Sígrid Vila Bagaria">
+<meta property="og:description" content="Computational pathology at UPC, Barcelona. Try to beat my models at their own job.">
+<meta property="og:image" content="https://sigrid.cat/site/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="public_demo/img/slides/TCGA-BR-6458-01Z-00-DX1.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="site/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/style.css">
+<script src="site/data.js" defer></script>
+<script src="site/main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inflamed">Skip to my work</a>
 
-<style>
-/* Single centered column, 680px. Eosin red. Emil: ease-out fast, shadow > border, scale on active. */
-:root {
-  --bg:       #fbfaf8;
-  --bg-alt:   #f3f1ed;
-  --text:     #1a1916;
-  --text-dim: #56534c;
-  --text-mute:#8a867d;
-  --accent:   #a81f3a;
-  --accent-s: #cf7389;
-  --line:     #e5e2db;
-  --sans:   'Instrument Sans', system-ui, sans-serif;
-  --serif:  'Instrument Serif', Georgia, serif;
-  --mono:   'JetBrains Mono', ui-monospace, monospace;
-  --ease:   cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-sm: cubic-bezier(0.25, 1, 0.5, 1);
-  --gold:  #c08b14;
-  --green: #247a3c;
-  --blue:  #1a6fa8;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #121110; --bg-alt: #1a1917;
-    --text: #f5f2ec; --text-dim: #a8a49b; --text-mute: #6b6761;
-    --accent: #e8566f; --accent-s: #96454f; --line: #2a2724;
-    --gold: #d4a030; --green: #3dab65; --blue: #4fa3d4;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #121110; --bg-alt: #1a1917;
-  --text: #f5f2ec; --text-dim: #a8a49b; --text-mute: #6b6761;
-  --accent: #e8566f; --accent-s: #96454f; --line: #2a2724;
-  --gold: #d4a030; --green: #3dab65; --blue: #4fa3d4;
-  color-scheme: dark;
-}
-
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--sans);
-  font-size: 0.9375rem;
-  line-height: 1.65;
-  -webkit-font-smoothing: antialiased;
-}
-a { color: inherit; text-decoration: none; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0 0 auto;
-  height: env(safe-area-inset-top, 0px);
-  background: var(--bg);
-  z-index: 20;
-}
-
-.wrap {
-  max-width: 680px;
-  margin: 0 auto;
-  padding-left: max(24px, env(safe-area-inset-left, 0px));
-  padding-right: max(24px, env(safe-area-inset-right, 0px));
-}
-
-/* ── nav ── */
-nav {
-  position: sticky;
-  top: env(safe-area-inset-top, 0px);
-  z-index: 10;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2);
-  border-bottom: 1px solid var(--line);
-}
-@media (prefers-reduced-transparency: reduce) { nav { background: var(--bg); backdrop-filter: none; } }
-.nav-in {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 50px;
-}
-.nav-name { font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
-.nav-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 4px 18px;
-  list-style: none;
-  font-family: var(--mono);
-  font-size: 0.5rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.nav-links a {
-  position: relative;
-  color: var(--text-mute);
-  transition: color 140ms;
-  padding-block: 4px;
-}
-.nav-links a::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 1px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  transition: transform 200ms var(--ease);
-}
-.nav-links a:hover { color: var(--text); }
-.nav-links a.now { color: var(--text); }
-.nav-links a.now::after { transform: scaleX(1); }
-
-/* ── hero ── */
-.hero { padding-block: 72px 60px; }
-.hero-meta {
-  font-family: var(--mono);
-  font-size: 0.5rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-  margin-bottom: 24px;
-  opacity: 0;
-  transform: translateY(10px);
-}
-/* two-column: text left, portrait right */
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1fr 148px;
-  gap: 0 48px;
-  align-items: start;
-}
-@media (max-width: 520px) {
-  .hero-grid { grid-template-columns: 1fr 96px; gap: 0 20px; }
-}
-.hero-left { min-width: 0; }
-.hero-left > h1,
-.hero-left > .lede,
-.hero-left > .links {
-  opacity: 0;
-  transform: translateY(10px);
-}
-.hero-photo {
-  opacity: 0;
-  transform: translateY(10px);
-  padding-top: 4px; /* align cap with ascenders of h1 */
-}
-.hero-photo img {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  filter: grayscale(0.75) brightness(0.97);
-  display: block;
-  transition: filter 500ms var(--ease);
-}
-.hero-photo img:hover { filter: grayscale(0) brightness(1); }
-
-/* entrance: staggered with --ease */
-.hero.lit .hero-meta         { opacity: 1; transform: none; transition: opacity 500ms var(--ease), transform 500ms var(--ease); transition-delay: 0ms; }
-.hero.lit .hero-left > h1    { opacity: 1; transform: none; transition: opacity 500ms var(--ease), transform 500ms var(--ease); transition-delay: 70ms; }
-.hero.lit .hero-photo        { opacity: 1; transform: none; transition: opacity 500ms var(--ease), transform 500ms var(--ease); transition-delay: 100ms; }
-.hero.lit .hero-left > .lede { opacity: 1; transform: none; transition: opacity 500ms var(--ease), transform 500ms var(--ease); transition-delay: 150ms; }
-.hero.lit .hero-left > .links{ opacity: 1; transform: none; transition: opacity 500ms var(--ease), transform 500ms var(--ease); transition-delay: 210ms; }
-
-/* clip-path reveal on the italic surname */
-.hero h1 em { clip-path: inset(0 100% 0 0); }
-.hero.lit h1 em { clip-path: inset(0 0% 0 0); transition: clip-path 700ms var(--ease) 200ms; }
-
-h1 {
-  font-size: clamp(2.75rem, 9vw, 5rem);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  font-weight: 600;
-  margin-bottom: 24px;
-}
-h1 em {
-  display: block;
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--accent);
-  letter-spacing: -0.025em;
-}
-.lede {
-  max-width: 56ch;
-  color: var(--text-dim);
-  font-size: clamp(0.9375rem, 1.6vw, 1.0625rem);
-  margin-bottom: 28px;
-}
-.lede em { font-style: normal; color: var(--text); font-weight: 500; }
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  list-style: none;
-  font-family: var(--mono);
-  font-size: 0.5rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.links li + li { border-left: 1px solid var(--line); }
-.links a { display: block; padding: 5px 14px; color: var(--text-mute); transition: color 140ms; }
-.links li:first-child a { padding-left: 0; }
-.links a:hover { color: var(--accent); }
-.links a:active { transform: scale(0.97); }
-
-/* ── sections — alternating band rhythm ── */
-section {
-  background: var(--bg);
-  border-top: 1px solid var(--line);
-}
-section:nth-of-type(even) { background: var(--bg-alt); }
-
-.sec-inner { padding-block: 60px; }
-
-[data-reveal] { opacity: 0; transform: translateY(12px); }
-[data-reveal].on {
-  opacity: 1;
-  transform: none;
-  transition: opacity 500ms var(--ease), transform 500ms var(--ease);
-}
-
-.sec-label {
-  font-family: var(--mono);
-  font-size: 0.4375rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 4px;
-}
-h2 {
-  font-size: clamp(1.25rem, 2.4vw, 1.5rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-  margin-bottom: 28px;
-}
-
-/* ── publications ── */
-.pubs { list-style: none; }
-.pub {
-  display: grid;
-  grid-template-columns: 56px 1fr;
-  gap: 0 20px;
-  padding-block: 18px;
-  border-bottom: 1px solid var(--line);
-  opacity: 0;
-  transform: translateY(6px);
-  transition: background 150ms, opacity 380ms var(--ease), transform 380ms var(--ease);
-}
-.pub.on { opacity: 1; transform: none; }
-.pubs li:first-child { border-top: 1px solid var(--line); }
-.pub:hover { background: color-mix(in srgb, var(--accent) 3%, var(--bg-alt)); }
-.pub:hover .pub-body { transform: translateX(2px); }
-.pub-body { transition: transform 180ms var(--ease-sm); }
-
-.pub-venue {
-  font-family: var(--mono);
-  font-size: 0.4375rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--accent) 65%, var(--text-mute));
-  line-height: 1.7;
-  padding-top: 3px;
-  padding-left: 8px;
-  border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  font-variant-numeric: tabular-nums;
-}
-.pub h3 { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; margin-bottom: 5px; }
-.pub .who { font-size: 0.8125rem; color: var(--text-dim); line-height: 1.55; margin-bottom: 4px; }
-.pub .who b { color: var(--text); font-weight: 600; }
-.pub .who i { font-style: normal; color: var(--text-mute); font-size: 0.9em; }
-.pub .track {
-  font-family: var(--mono);
-  font-size: 0.4375rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-  margin-bottom: 10px;
-}
-.doc-links { display: flex; gap: 6px; flex-wrap: wrap; }
-.doc {
-  display: inline-flex;
-  align-items: center;
-  min-height: 25px;
-  padding: 0 9px;
-  font-family: var(--mono);
-  font-size: 0.4375rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--text-dim);
-  transition: background 140ms, border-color 140ms, color 140ms, transform 100ms var(--ease-sm);
-}
-.doc:hover { background: var(--bg-alt); border-color: var(--text-mute); color: var(--text); }
-.doc:active { transform: scale(0.95); }
-
-/* ── research rows ── */
-.rows { list-style: none; }
-.row {
-  display: grid;
-  grid-template-columns: 56px 1fr;
-  gap: 0 20px;
-  padding-block: 16px;
-  border-bottom: 1px solid var(--line);
-  opacity: 0;
-  transform: translateY(6px);
-  transition: background 150ms, opacity 380ms var(--ease), transform 380ms var(--ease);
-}
-.row.on { opacity: 1; transform: none; }
-.rows li:first-child { border-top: 1px solid var(--line); }
-.row:hover { background: color-mix(in srgb, var(--accent) 3%, var(--bg)); }
-.row:hover .row-body { transform: translateX(2px); }
-.row-body { transition: transform 180ms var(--ease-sm); }
-.rows li:has(.live) .row-body {
-  padding-left: 10px;
-  border-left: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
-}
-
-.row-date {
-  font-family: var(--mono);
-  font-size: 0.4375rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-  line-height: 1.7;
-  padding-top: 3px;
-  font-variant-numeric: tabular-nums;
-}
-.row h3 { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 4px; }
-.row h3.live::before {
-  content: '';
-  display: inline-block;
-  width: 5px; height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  margin-right: 8px;
-  vertical-align: 2px;
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent);
-  animation: pulse 2.4s ease-out infinite;
-}
-@keyframes pulse {
-  0%   { box-shadow: 0 0 0 0   color-mix(in srgb, var(--accent) 40%, transparent); }
-  60%  { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 0%,  transparent); }
-  100% { box-shadow: 0 0 0 0   color-mix(in srgb, var(--accent) 0%,  transparent); }
-}
-.row p { font-size: 0.8125rem; color: var(--text-dim); line-height: 1.6; max-width: 56ch; }
-.row p a { color: var(--accent); border-bottom: 1px solid var(--accent-s); }
-.row p a:hover { border-bottom-color: var(--accent); }
-
-/* ── CV ── */
-.cv-grid { display: grid; gap: 40px; }
-@media (min-width: 560px) { .cv-grid { grid-template-columns: 1fr 1fr; gap: 0 48px; } }
-.cv-block + .cv-block { margin-top: 36px; }
-.cv-h {
-  font-family: var(--mono);
-  font-size: 0.4375rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 14px;
-}
-.cred { padding-block: 14px; border-bottom: 1px solid var(--line); }
-.cred:first-of-type { border-top: 1px solid var(--line); }
-.cred h3 { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 2px; }
-.cred .when {
-  display: block;
-  font-family: var(--mono);
-  font-size: 0.4375rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-  margin-bottom: 5px;
-  font-variant-numeric: tabular-nums;
-}
-.cred p { font-size: 0.8125rem; color: var(--text-dim); line-height: 1.6; }
-.badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-.badge {
-  font-family: var(--mono);
-  font-size: 0.4rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-  border: 1px solid var(--accent-s);
-  border-radius: 3px;
-  padding: 2px 6px;
-}
-.badge-award { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
-.badge-grant { color: var(--green); border-color: color-mix(in srgb, var(--green) 45%, transparent); }
-.badge-prog  { color: var(--blue);  border-color: color-mix(in srgb, var(--blue) 45%, transparent); }
-.kit { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin-top: 14px; }
-.kit li { font-size: 0.8125rem; color: var(--text-dim); padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: color-mix(in srgb, var(--bg) 60%, var(--bg-alt)); }
-.cv-extra { margin-top: 40px; }
-.cv-extra + .cv-extra { margin-top: 24px; }
-
-/* ── contact ── */
-.contact-lede { color: var(--text-dim); max-width: 52ch; }
-.ways { display: grid; gap: 8px; margin-top: 24px; }
-@media (min-width: 480px) { .ways { grid-template-columns: 1fr 1fr; } }
-.way {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 50px;
-  padding: 0 14px;
-  border-radius: 9px;
-  background: var(--bg);
-  box-shadow:
-    0 0 0 1px var(--line),
-    0 2px 6px color-mix(in srgb, var(--text) 5%, transparent);
-  transition: box-shadow 200ms var(--ease), transform 200ms var(--ease), background 150ms;
-}
-.way:hover {
-  background: var(--bg);
-  box-shadow:
-    0 0 0 1px var(--text-mute),
-    0 6px 20px color-mix(in srgb, var(--text) 10%, transparent);
-  transform: translateY(-1px);
-}
-.way:active { transform: translateY(0) scale(0.99); transition-duration: 80ms; }
-.way svg { width: 15px; height: 15px; flex-shrink: 0; fill: none; stroke: var(--text-mute); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke 150ms; }
-.way:hover svg { stroke: var(--accent); }
-.way-inner { min-width: 0; }
-.way b { display: block; font-size: 0.8125rem; font-weight: 600; }
-.way span, .way .addr {
-  display: block;
-  font-family: var(--mono);
-  font-size: 0.4375rem;
-  color: var(--text-mute);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color 150ms;
-}
-.way:hover span, .way:hover .addr { color: var(--accent); }
-/* Scholar → gold, LinkedIn → blue */
-.ways > :nth-child(2) svg { stroke: color-mix(in srgb, var(--gold) 55%, var(--text-mute)); }
-.ways > :nth-child(2):hover svg { stroke: var(--gold); }
-.ways > :nth-child(2):hover span { color: var(--gold); }
-.ways > :nth-child(4) svg { stroke: color-mix(in srgb, var(--blue) 55%, var(--text-mute)); }
-.ways > :nth-child(4):hover svg { stroke: var(--blue); }
-.ways > :nth-child(4):hover span { color: var(--blue); }
-.copy-btn {
-  margin-left: auto;
-  flex-shrink: 0;
-  min-width: 44px;
-  height: 24px;
-  padding: 0 8px;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  cursor: pointer;
-  font-family: var(--mono);
-  font-size: 0.4rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-  transition: border-color 140ms, color 140ms, transform 100ms var(--ease-sm);
-}
-.copy-btn:hover { color: var(--text); border-color: var(--text-mute); }
-.copy-btn:active { transform: scale(0.95); }
-.copy-btn[data-done=true] { color: var(--accent); border-color: var(--accent-s); }
-
-/* ── footer ── */
-footer { border-top: 1px solid var(--line); background: var(--bg-alt); }
-.footer-in {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-block: 32px;
-}
-.footer-in p {
-  font-family: var(--mono);
-  font-size: 0.4375rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-}
-.footer-in a { border-bottom: 1px solid var(--line); transition: color 140ms; }
-.footer-in a:hover { color: var(--accent); }
-
-/* ── research demos — editorial figures, not cards ── */
-.demos-figures { }  /* single figure, no grid needed */
-figure.demo-fig { margin: 0; }
-canvas.demo-canvas {
-  width: 100%; aspect-ratio: 4/3; display: block;
-  border: 1px solid var(--line);
-  cursor: pointer;
-  transition: border-color 150ms;
-}
-canvas.demo-canvas:hover { border-color: var(--text-mute); }
-figcaption { margin-top: 8px; font-size: 0.75rem; color: var(--text-dim); line-height: 1.5; }
-figcaption strong { display: block; color: var(--text); font-weight: 600; font-size: 0.8125rem; margin-bottom: 2px; }
-figcaption a { color: var(--accent); border-bottom: 1px solid var(--accent-s); transition: border-color 140ms; }
-figcaption a:hover { border-bottom-color: var(--accent); }
-
-/* cursor ring */
-#cursor {
-  position: fixed;
-  left: -99px; top: -99px;
-  width: 20px; height: 20px;
-  border-radius: 50%;
-  border: 1.5px solid var(--accent);
-  pointer-events: none;
-  z-index: 999;
-  opacity: 0;
-  transform: translate(-50%, -50%);
-  transition: opacity 300ms, width 250ms var(--ease), height 250ms var(--ease), border-color 250ms var(--ease);
-}
-#cursor.big { width: 30px; height: 30px; border-color: var(--accent-s); opacity: 0.4; }
-@media (hover: none) { #cursor { display: none; } }
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .hero-meta, .hero-left > *, .hero-photo { opacity: 1; transform: none; transition: none; }
-  .hero h1 em { clip-path: none; transition: none; }
-  [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .pub, .row { opacity: 1; transform: none; }
-  .row h3.live::before { animation: none; }
-  #cursor { display: none; }
-}
-</style>
-
-<div id="cursor" aria-hidden="true"></div>
-
-<nav>
-  <div class="wrap nav-in">
-    <a href="#top" class="nav-name">S. Vila Bagaria</a>
-    <ul class="nav-links">
-      <li><a href="#publications">Papers</a></li>
-      <li><a href="#research">Research</a></li>
-      <li><a href="#cv">CV</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-  </div>
+<nav aria-label="Main">
+  <a href="#inflamed">Tumours</a>
+  <a href="#nuclei">Cells</a>
+  <a href="#more">More work</a>
+  <a href="#cv">CV</a>
+  <a href="#contact">Contact</a>
 </nav>
 
-<main id="top">
-
-  <div class="wrap hero" id="hero">
-    <p class="hero-meta">PhD Candidate &nbsp;·&nbsp; UPC Image Processing Group &nbsp;·&nbsp; Barcelona</p>
-    <div class="hero-grid">
-      <div class="hero-left">
-        <h1>Sígrid<em>Vila Bagaria</em></h1>
-        <p class="lede">
-          I work on recovering molecular information from tissue morphology —
-          <em>the assay you did not order, read off the slide you already have</em>.
-          Computational pathology at the Image Processing Group, UPC, with clinical partners in Lleida and Barcelona.
-        </p>
+<main>
+  <section class="glass" id="top" aria-label="Introduction">
+    <div class="label">
+      <img class="portrait" src="site/portrait.webp" width="640" height="800" alt="Sígrid Vila Bagaria in front of her poster at MICCAI 2026">
+      <div class="who">
+        <h1>Sígrid Vila Bagaria</h1>
+        <p>I train models to find molecular information in stained tissue, the kind of slide hospitals already make for almost every cancer patient. I'm a PhD candidate at UPC in Barcelona.</p>
         <ul class="links">
-          <li><a href="https://scholar.google.com/citations?user=68dAJXcAAAAJ&hl=ca&oi=ao" target="_blank" rel="noopener">Scholar ↗</a></li>
-          <li><a href="https://github.com/siiigrid" target="_blank" rel="noopener">GitHub ↗</a></li>
-          <li><a href="https://linkedin.com/in/sigridvilabagaria" target="_blank" rel="noopener">LinkedIn ↗</a></li>
-          <li><a href="CV_Sigrid_Vila_Bagaria.pdf" target="_blank" rel="noopener">CV PDF ↓</a></li>
-        </ul>
-      </div>
-      <figure class="hero-photo">
-        <img src="currivulim_foto.jpeg" alt="Sígrid Vila Bagaria" width="148" height="185">
-      </figure>
-    </div>
-  </div>
-
-  <!-- PUBLICATIONS — band 1: --bg -->
-  <section id="publications">
-    <div class="wrap sec-inner" data-reveal>
-      <p class="sec-label">Publications</p>
-      <h2>Papers</h2>
-      <ul class="pubs">
-
-        <li class="pub">
-          <span class="pub-venue">MIDL<br>2026</span>
-          <div class="pub-body">
-            <h3>Zero-Cost Virtual RNA: Approximating Immunotherapy Signatures via Cross-Modal WSI Retrieval</h3>
-            <p class="who"><b>Sígrid Vila-Bagaria</b>, Mar Teixidó, Miquel Piñol, Felip Vilardell, Robert Montal, Verónica Vilaplana</p>
-            <p class="track">Short Paper Track</p>
-            <div class="doc-links"><a class="doc" href="vita_midl2026.pdf" target="_blank" rel="noopener">PDF</a></div>
-          </div>
-        </li>
-
-        <li class="pub">
-          <span class="pub-venue">MICCAI<br>2026</span>
-          <div class="pub-body">
-            <h3>Cross-Modal Contrastive Learning for the Retrieval of Immunotherapy-Associated Molecular Signatures from Histopathology</h3>
-            <p class="who"><b>Sígrid Vila-Bagaria</b>, Mar Teixidó, Miquel Piñol, Felip Vilardell, Robert Montal, Verónica Vilaplana</p>
-            <p class="track">CAPTION Workshop</p>
-            <div class="doc-links"><a class="doc" href="ccmil_miccai2026.pdf" target="_blank" rel="noopener">PDF</a></div>
-          </div>
-        </li>
-
-        <li class="pub">
-          <span class="pub-venue">MICCAI<br>2026</span>
-          <div class="pub-body">
-            <h3>Dual-CellNucDETR: Context-Aware Object-Level Cell Analysis</h3>
-            <p class="who">Maria Ysern, <b>Sígrid Vila-Bagaria</b>, Oscar Pina, Verónica Vilaplana <i>— equal contribution</i></p>
-            <p class="track">COMPAYL Workshop</p>
-            <div class="doc-links"><a class="doc" href="dual_celldetr_miccai2026.pdf" target="_blank" rel="noopener">PDF</a></div>
-          </div>
-        </li>
-
-        <li class="pub">
-          <span class="pub-venue">MICCAI<br>2025</span>
-          <div class="pub-body">
-            <h3>Anatomically Guided 3D Diffusion Models for Synthetic Prostate MRI Generation</h3>
-            <p class="who">Claudia Giardina, <b>Sígrid Vila-Bagaria</b>, Carlos Albornés, Montse Pardàs, Verónica Vilaplana</p>
-            <p class="track">Deep Generative Models Workshop · pp. 288–297</p>
-            <div class="doc-links">
-              <a class="doc" href="https://drive.google.com/file/d/1bsSjkoGXGhq_BbGVDrbd2tRRe3-a8W54/view?usp=sharing" target="_blank" rel="noopener">PDF</a>
-              <a class="doc" href="https://link.springer.com/chapter/10.1007/978-3-032-05472-2_28" target="_blank" rel="noopener">DOI</a>
-            </div>
-          </div>
-        </li>
-
-        <li class="pub">
-          <span class="pub-venue">MSc<br>2024</span>
-          <div class="pub-body">
-            <h3>Synthesis of Prostate MRI with Generative Adversarial Networks</h3>
-            <p class="who"><b>Sígrid Vila Bagaria</b>, Montse Pardàs, Verónica Vilaplana</p>
-            <p class="track">MSc Thesis · ACMCV Best Thesis Award</p>
-            <div class="doc-links">
-              <a class="doc" href="https://drive.google.com/file/d/1X7w2OisJERW20HhuQIdpkJScpKfqbHBV/view?usp=sharing" target="_blank" rel="noopener">PDF</a>
-              <a class="doc" href="https://www.cvc.uab.es/acmcv/?page_id=1205" target="_blank" rel="noopener">ACMCV</a>
-            </div>
-          </div>
-        </li>
-
-        <li class="pub">
-          <span class="pub-venue">BSc<br>2023</span>
-          <div class="pub-body">
-            <h3>Visual Sport Analysis Using Computer Vision and Deep Learning Techniques</h3>
-            <p class="who"><b>Sígrid Vila Bagaria</b>, Ramon Morros, Javier Ruiz</p>
-            <p class="track">BSc Thesis</p>
-            <div class="doc-links">
-              <a class="doc" href="https://upcommons.upc.edu/entities/publication/32ca42d5-c2a4-4e0b-814c-612a71cd4e9d" target="_blank" rel="noopener">UPCommons</a>
-            </div>
-          </div>
-        </li>
-
-      </ul>
-    </div>
-  </section>
-
-  <!-- RESEARCH — band 2: --bg-alt -->
-  <section id="research">
-    <div class="wrap sec-inner" data-reveal>
-      <p class="sec-label">Research</p>
-      <h2>Projects</h2>
-      <ul class="rows">
-
-        <li class="row">
-          <span class="row-date">2025<br>now</span>
-          <div class="row-body">
-            <h3 class="live">Gastric Adenocarcinoma Subtyping</h3>
-            <p>Classifying H&amp;E slides by genetic subtype, imputing a ten-gene RNA signature from morphology. With <a href="https://www.irblleida.cat/" target="_blank" rel="noopener">IRB Lleida</a>. Published as CCMIL (MICCAI 2026) and VITA (MIDL 2026).</p>
-          </div>
-        </li>
-
-        <li class="row">
-          <span class="row-date">2025<br>now</span>
-          <div class="row-body">
-            <h3 class="live">Endometrial Cell Classification</h3>
-            <p>Detection and classification to support diagnosis, within the <a href="https://ics.gencat.cat/ca/detall/noticia/DigipatICS" target="_blank" rel="noopener">DigiPatICS</a> programme funded by the ICS. Published as Dual-CellNucDETR (MICCAI 2026).</p>
-          </div>
-        </li>
-
-        <li class="row">
-          <span class="row-date">2025<br>now</span>
-          <div class="row-body">
-            <h3 class="live">Spatial Analysis of HER2 Expression</h3>
-            <p>A vision pipeline quantifying HER2 status across endometrial tissue, built toward clinical use.</p>
-          </div>
-        </li>
-
-        <li class="row">
-          <span class="row-date">2024–26</span>
-          <div class="row-body">
-            <h3>Prostate MR Image Generation</h3>
-            <p>Diffusion and adversarial models synthesising prostate MRI within the <a href="https://www.fluteproject.eu/" target="_blank" rel="noopener">FLUTE</a> EU Horizon project on federated learning. Published at MICCAI 2025.</p>
-          </div>
-        </li>
-
-        <li class="row">
-          <span class="row-date">2023</span>
-          <div class="row-body">
-            <h3>Basketball Player &amp; Ball Tracking</h3>
-            <p>Online and offline multi-object tracking for broadcast basketball, with MediaPro.</p>
-          </div>
-        </li>
-
-      </ul>
-    </div>
-  </section>
-
-  <!-- DEMOS — band 3: --bg -->
-  <section id="demos">
-    <div class="wrap sec-inner" data-reveal>
-      <p class="sec-label">Selected results</p>
-      <div class="demos-figures">
-
-        <figure class="demo-fig">
-          <canvas class="demo-canvas" id="canvas-emb" title="Open interactive demo" aria-label="Cross-modal embedding alignment animation"></canvas>
-          <figcaption><strong>Cross-Modal Retrieval — <a href="public_demo/index.html" target="_blank" rel="noopener">interactive demo ↗</a></strong>Result of two papers: VITA (MIDL 2026, Short Track) and CCMIL (MICCAI 2026, CAPTION). Given an H&amp;E slide of gastric cancer, retrieves reference patients with matching RNA from morphology alone — no sequencing needed.</figcaption>
-        </figure>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- CV — band 4: --bg-alt -->
-  <section id="cv">
-    <div class="wrap sec-inner" data-reveal>
-      <p class="sec-label">Curriculum</p>
-      <h2>Positions, education &amp; honours</h2>
-
-      <div class="cv-grid">
-        <div>
-          <div class="cv-block">
-            <p class="cv-h">Positions</p>
-            <div class="cred">
-              <h3>PhD Candidate</h3>
-              <span class="when">UPC · Image Processing Group · 2025—now</span>
-              <p>MRI generation, H&amp;E subtyping and cell detection. Funded by the FI-STEP grant from the Generalitat de Catalunya.</p>
-            </div>
-            <div class="cred">
-              <h3>Research Engineer</h3>
-              <span class="when">UPC · Image Processing Group · 2024—25</span>
-              <p>Generative models for prostate MRI within the FLUTE EU Horizon project.</p>
-            </div>
-            <div class="cred">
-              <h3>Research Assistant · INIREC</h3>
-              <span class="when">UPC · 2023</span>
-              <p>Multi-object tracking for broadcast sport, with MediaPro.</p>
-            </div>
-          </div>
-
-          <div class="cv-block">
-            <p class="cv-h">Education</p>
-            <div class="cred">
-              <h3>PhD, Medical Imaging &amp; Computer Vision</h3>
-              <span class="when">UPC · Image Processing Group · 2025—now</span>
-              <div class="badges"><span class="badge badge-grant">FI-STEP Grant</span></div>
-            </div>
-            <div class="cred">
-              <h3>MSc, Computer Vision</h3>
-              <span class="when">Centre de Visió per Computador · 2023—24</span>
-              <div class="badges"><span class="badge badge-award">Best Record</span><span class="badge badge-award">Best Thesis — ACMCV</span></div>
-            </div>
-            <div class="cred">
-              <h3>BSc, Data Science and Engineering</h3>
-              <span class="when">UPC · 2019—23</span>
-              <div class="badges"><span class="badge badge-prog">Erasmus+ — Chalmers</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="cv-block">
-            <p class="cv-h">Honours</p>
-            <div class="cred">
-              <h3>FI-STEP PhD Grant</h3>
-              <span class="when">Generalitat de Catalunya · 2025</span>
-            </div>
-            <div class="cred">
-              <h3>Best Master Thesis Award</h3>
-              <span class="when">ACMCV · 2024</span>
-              <p>Catalan Association for Artificial Intelligence, computer vision track.</p>
-            </div>
-            <div class="cred">
-              <h3>Best Student Record Award</h3>
-              <span class="when">MSc Computer Vision · 2024</span>
-            </div>
-            <div class="cred">
-              <h3>INIREC Research Scholarship</h3>
-              <span class="when">UPC · 2023</span>
-            </div>
-            <div class="cred">
-              <h3>Erasmus+ Exchange</h3>
-              <span class="when">Chalmers, Gothenburg · 2022</span>
-            </div>
-          </div>
-
-          <div class="cv-block">
-            <p class="cv-h">Teaching</p>
-            <div class="cred">
-              <h3>Machine Learning I</h3>
-              <span class="when">BSc Data Science · UPC · 2026—now</span>
-              <p>Lab sessions.</p>
-            </div>
-            <div class="cred">
-              <h3>Deep Learning for AI</h3>
-              <span class="when">MSc · UPC · 2025—now</span>
-              <p>Lab sessions and project supervision.</p>
-            </div>
-            <div class="cred">
-              <h3>Deep Learning &amp; Computer Vision</h3>
-              <span class="when">UPC · 2025—now</span>
-              <p>Mentoring and project supervision.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="cv-extra">
-        <p class="cv-h">Toolkit</p>
-        <ul class="kit">
-          <li>Python</li><li>PyTorch</li><li>NumPy / SciPy</li><li>OpenCV</li><li>Git</li>
-          <li>Diffusion models</li><li>GANs</li><li>Multiple instance learning</li>
-          <li>Contrastive learning</li><li>Deformable DETR</li><li>Multi-object tracking</li>
-          <li>Cross-modal retrieval</li>
-        </ul>
-      </div>
-
-      <div class="cv-extra">
-        <p class="cv-h">Languages</p>
-        <ul class="kit">
-          <li>Catalan — native</li><li>Spanish — native</li><li>English — C1</li><li>French — B2</li>
+          <li><a href="CV_Sigrid_Vila_Bagaria.pdf">CV (PDF)</a></li>
+          <li><a href="https://scholar.google.com/citations?user=68dAJXcAAAAJ&amp;hl=ca&amp;oi=ao">Scholar</a></li>
+          <li><a href="https://github.com/siiigrid">GitHub</a></li>
+          <li><a href="https://linkedin.com/in/sigridvilabagaria">LinkedIn</a></li>
         </ul>
       </div>
     </div>
-  </section>
 
-  <!-- CONTACT — band 4: --bg-alt -->
-  <section id="contact">
-    <div class="wrap sec-inner" data-reveal>
-      <p class="sec-label">Contact</p>
-      <h2>Get in touch</h2>
-      <p class="contact-lede">Open to collaborations and research stays abroad during the PhD.</p>
-      <div class="ways">
-        <div class="way" style="cursor: default">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
-          <div class="way-inner">
-            <b>Email</b>
-            <span class="addr">sigrid.vila@upc.edu</span>
+    <div class="mount">
+      <div class="stage">
+        <div class="tissue" id="tissue" tabindex="0" role="group" aria-label="Stomach tumour slide. Move the lens with the pointer or the arrow keys.">
+          <img class="he" src="site/slide-1.webp" width="1200" height="1040" alt="Stained section of a stomach tumour" draggable="false">
+          <img class="map" src="site/map-1.png" alt="" draggable="false">
+          <div class="lens" id="lens" aria-hidden="true">
+            <div class="lens-in"><img class="he" src="site/slide-1.webp" alt=""><img class="map" src="site/map-1.png" alt=""></div>
           </div>
-          <button class="copy-btn" id="copyBtn" data-done="false" data-copy="sigrid.vila@upc.edu" aria-label="Copy email address">Copy</button>
+          <span class="read" id="read" aria-hidden="true"></span>
         </div>
-        <a class="way" href="https://scholar.google.com/citations?user=68dAJXcAAAAJ&hl=ca&oi=ao" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M5 10v5c0 2 3 4 7 4s7-2 7-4v-5"/></svg>
-          <div class="way-inner"><b>Google Scholar</b><span>Publications &amp; citations</span></div>
-        </a>
-        <a class="way" href="https://github.com/siiigrid" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5.1 5.1 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5.1 5.1 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.8c0 5.4 3.3 6.5 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/></svg>
-          <div class="way-inner"><b>GitHub</b><span>siiigrid</span></div>
-        </a>
-        <a class="way" href="https://linkedin.com/in/sigridvilabagaria" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-          <div class="way-inner"><b>LinkedIn</b><span>sigridvilabagaria</span></div>
-        </a>
+      </div>
+      <div class="under">
+        <p><span id="slide-note">A real stomach tumour, seen by my model.</span> <b class="hot">Red</b> patches look inflamed to it, <b class="cold">blue</b> ones don't. Inflamed tumours may respond better to immunotherapy.</p>
+        <div class="btns">
+          <button type="button" id="full">Show full map</button>
+          <button type="button" id="swap">Change slide</button>
+        </div>
       </div>
     </div>
   </section>
 
+  <section class="hema" id="inflamed">
+    <div class="wrap">
+      <header class="head">
+        <h2>Inflamed or not?</h2>
+        <p>Telling these tumours apart normally takes a 10-gene RNA test. My model CCMIL works from the slide alone. Here are five slides it never saw in training. Can you beat it?</p>
+      </header>
+
+      <div class="quiz" id="quiz">
+        <div class="lightbox"><div class="fit" id="q-fit"><img class="he" id="q-img" alt="Slide to classify"><img class="map" id="q-map" alt=""></div></div>
+        <div class="panel">
+          <div class="score" id="q-score">
+            <p><span>You</span><i></i><i></i><i></i><i></i><i></i></p>
+            <p><span>CCMIL</span><i></i><i></i><i></i><i></i><i></i></p>
+          </div>
+          <div id="q-body" aria-live="polite"><noscript>The game needs JavaScript. The papers are below.</noscript></div>
+        </div>
+      </div>
+
+      <div class="papers">
+        <article>
+          <h3><a href="ccmil_miccai2026.pdf">Cross-Modal Contrastive Learning for the Retrieval of Immunotherapy-Associated Molecular Signatures from Histopathology</a></h3>
+          <p><b>S. Vila-Bagaria</b>, M. Teixidó, M. Piñol, F. Vilardell, R. Montal, V. Vilaplana</p>
+          <p>MICCAI 2026, CAPTION workshop</p>
+        </article>
+        <article>
+          <h3><a href="vita_midl2026.pdf">Zero-Cost Virtual RNA: Approximating Immunotherapy Signatures via Cross-Modal WSI Retrieval</a></h3>
+          <p><b>S. Vila-Bagaria</b>, M. Teixidó, M. Piñol, F. Vilardell, R. Montal, V. Vilaplana</p>
+          <p>MIDL 2026, short papers</p>
+        </article>
+        <p class="aside">Made with <a href="https://www.irblleida.cat/">IRB Lleida</a>. The <a href="public_demo/index.html">full demo</a> lets you search every slide by its nearest patients.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="eosin" id="nuclei">
+    <div class="wrap">
+      <header class="head">
+        <h2>Find the nuclei</h2>
+        <p>The dark blobs are cell nuclei. Counting them by hand is slow, so we built Dual-CellNucDETR to do it. You have 20 seconds.</p>
+      </header>
+
+      <div class="count">
+        <div class="panel" id="n-panel">
+          <div id="n-body" aria-live="polite"></div>
+        </div>
+        <div class="field">
+          <canvas id="n-canvas" width="1352" height="1180" role="img" aria-label="Microscope image of melanoma tissue with about two hundred nuclei"></canvas>
+          <div class="timer" id="n-timer" hidden><i></i></div>
+        </div>
+      </div>
+
+      <div class="papers">
+        <article>
+          <h3><a href="dual_celldetr_miccai2026.pdf">Dual-CellNucDETR: Context-Aware Object-Level Cell Analysis</a></h3>
+          <p>M. Ysern*, <b>S. Vila-Bagaria*</b>, O. Pina, V. Vilaplana (*equal contribution)</p>
+          <p>MICCAI 2026, COMPAYL workshop</p>
+        </article>
+        <p class="aside">It finds nuclei in small tiles, then names each cell type by looking at the whole picture. We use it on endometrial tissue in <a href="https://ics.gencat.cat/ca/detall/noticia/DigipatICS">DigiPatICS</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="more" id="more">
+    <div class="wrap">
+      <h2>More work</h2>
+      <div class="items">
+        <article>
+          <h3>Synthetic prostate MRI</h3>
+          <p>GANs first, then 3D diffusion models guided by anatomy, to generate scans that help train classifiers. Part of <a href="https://www.fluteproject.eu/">FLUTE</a>, an EU Horizon project.</p>
+          <ul>
+            <li><a href="https://link.springer.com/chapter/10.1007/978-3-032-05472-2_28">Anatomically Guided 3D Diffusion Models for Synthetic Prostate MRI Generation</a> C. Giardina, <b>S. Vila-Bagaria</b>, C. Albornés, M. Pardàs, V. Vilaplana. MICCAI 2025, Deep Generative Models workshop. <a href="https://drive.google.com/file/d/1bsSjkoGXGhq_BbGVDrbd2tRRe3-a8W54/view?usp=sharing">PDF</a></li>
+            <li><a href="https://drive.google.com/file/d/1X7w2OisJERW20HhuQIdpkJScpKfqbHBV/view?usp=sharing">Synthesis of Prostate MRI with Generative Adversarial Networks</a> MSc thesis, 2024. <a href="https://www.cvc.uab.es/acmcv/?page_id=1205">Best Master Thesis Award, ACMCV</a></li>
+          </ul>
+        </article>
+        <article>
+          <h3>HER2 in endometrial tissue</h3>
+          <p>Scoring HER2 on whole slides and mapping where in the tissue it appears. Ongoing, and built with clinical use in mind.</p>
+        </article>
+        <article>
+          <h3>Basketball tracking</h3>
+          <p>Following ten players and one ball through a TV broadcast, with MediaPro. The players keep swapping places, and the tracker has to remember who is who.</p>
+          <ul>
+            <li><a href="https://upcommons.upc.edu/entities/publication/32ca42d5-c2a4-4e0b-814c-612a71cd4e9d">Visual Sport Analysis Using Computer Vision and Deep Learning Techniques</a> BSc thesis, 2023.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cv" id="cv">
+    <div class="wrap">
+      <div class="cv-top"><h2>CV</h2><a class="button" href="CV_Sigrid_Vila_Bagaria.pdf">Download the PDF</a></div>
+      <ol class="years" aria-hidden="true"><li>2019</li><li>2020</li><li>2021</li><li>2022</li><li>2023</li><li>2024</li><li>2025</li><li>2026</li></ol>
+      <ol class="line">
+        <li style="--from:6;--to:8" class="now"><div><h3>PhD, Medical Imaging and Computer Vision</h3><p>UPC, Image Processing Group, since 2025. Supervised by Verónica Vilaplana, funded by a competitive FI-STEP grant.</p></div><i></i></li>
+        <li style="--from:5;--to:7"><div><h3>Research engineer</h3><p>UPC, 2024 to 2025. Generative models for prostate MRI in FLUTE.</p></div><i></i></li>
+        <li style="--from:4;--to:6"><div><h3>MSc, Computer Vision</h3><p>Computer Vision Center, UAB, 2023 to 2024. Best student record and best thesis award.</p></div><i></i></li>
+        <li style="--from:4.17;--to:4.92"><div><h3>Research assistant</h3><p>UPC with MediaPro, March to November 2023. INIREC scholarship.</p></div><i></i></li>
+        <li style="--from:3;--to:4"><div><h3>Erasmus+ exchange</h3><p>Chalmers University of Technology, Gothenburg, 2022.</p></div><i></i></li>
+        <li style="--from:0;--to:5"><div><h3>BSc, Data Science and Engineering</h3><p>UPC, 2019 to 2023.</p></div><i></i></li>
+      </ol>
+      <dl>
+        <div><dt>Teaching</dt><dd>Machine Learning I, BSc Data Science, UPC. Deep Learning for AI, MSc, UPC. Deep Learning and Computer Vision, postgraduate, UPC School.</dd></div>
+        <div><dt>Tools</dt><dd>Python, PyTorch, OpenCV, scikit-image, Slurm, Git, MATLAB, R, C++, SQL</dd></div>
+        <div><dt>Methods</dt><dd>Multiple instance learning, contrastive and cross-modal learning, detection transformers, GANs, diffusion, object tracking</dd></div>
+        <div><dt>Languages</dt><dd>Catalan and Spanish (native), English (C1), French (B2)</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="hema contact" id="contact">
+    <div class="wrap">
+      <p class="ask">I'm open to collaborations, and I'd like to do a research stay abroad during my PhD.</p>
+      <p class="mail"><a href="mailto:sigrid.vila@upc.edu">sigrid.vila@upc.edu</a></p>
+      <div class="btns"><button type="button" id="copy">Copy address</button></div>
+      <p class="credits">Everything you played with uses real data and real, precomputed model output: gastric slides and RNA from TCGA-STAD, and a melanoma image from the PUMA dataset. These are research demos and not for diagnosis.</p>
+    </div>
+  </section>
 </main>
-
-<footer>
-  <div class="wrap footer-in">
-    <p>Sígrid Vila Bagaria &nbsp;·&nbsp; UPC Image Processing Group &nbsp;·&nbsp; Barcelona</p>
-    <p><a href="#top">Top ↑</a></p>
-  </div>
-</footer>
-
-<script>
-(() => {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* text scramble — characters resolve left-to-right */
-  function scramble(el, dur) {
-    if (reduced) return;
-    const C = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    const isNode = el.nodeType === 3;
-    const target = isNode ? el.nodeValue : el.textContent;
-    const N = Math.round(dur / 16);
-    let f = 0;
-    (function tick() {
-      let s = '';
-      for (let i = 0; i < target.length; i++) {
-        const c = target[i];
-        if (c === ' ' || c.charCodeAt(0) > 127) { s += c; continue; }
-        const t0 = (i / target.length) * N * 0.65;
-        if (f >= t0 + 10) s += c;
-        else if (f >= t0) s += Math.random() < (f - t0) / 10 ? c : C[~~(Math.random() * 26)];
-        else s += C[~~(Math.random() * 26)];
-      }
-      if (isNode) el.nodeValue = s; else el.textContent = s;
-      if (++f < N) requestAnimationFrame(tick);
-      else { if (isNode) el.nodeValue = target; else el.textContent = target; }
-    })();
-  }
-
-  requestAnimationFrame(() => {
-    const hero = document.getElementById('hero');
-    hero.classList.add('lit');
-    if (!reduced) {
-      const h1 = document.querySelector('.hero h1');
-      if (h1 && h1.firstChild && h1.firstChild.nodeType === 3) scramble(h1.firstChild, 950);
-      const em = h1 && h1.querySelector('em');
-      if (em) setTimeout(() => scramble(em, 650), 200);
-    }
-  });
-
-  if (!reduced) {
-    const reveals = document.querySelectorAll('[data-reveal]');
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('on');
-          e.target.querySelectorAll('.pub, .row').forEach((item, i) => {
-            setTimeout(() => item.classList.add('on'), i * 65 + 80);
-          });
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.07, rootMargin: '0px 0px -6% 0px' });
-    reveals.forEach(el => io.observe(el));
-  } else {
-    document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('on'));
-    document.querySelectorAll('.pub, .row').forEach(el => el.classList.add('on'));
-  }
-
-  const sections = Array.from(document.querySelectorAll('section[id]'));
-  if (sections.length) {
-    const spy = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        const a = document.querySelector('.nav-links a[href="#' + e.target.id + '"]');
-        if (a) a.classList.toggle('now', e.isIntersecting);
-      });
-    }, { rootMargin: '-45% 0px -45% 0px' });
-    sections.forEach(s => spy.observe(s));
-  }
-
-  const btn = document.getElementById('copyBtn');
-  if (btn) {
-    let timer;
-    btn.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(btn.dataset.copy); }
-      catch {
-        const ta = Object.assign(document.createElement('textarea'), {
-          value: btn.dataset.copy, readOnly: true,
-          style: 'position:fixed;top:-100px;opacity:0'
-        });
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); } finally { ta.remove(); }
-      }
-      btn.dataset.done = 'true';
-      btn.textContent = 'Copied';
-      clearTimeout(timer);
-      timer = setTimeout(() => { btn.dataset.done = 'false'; btn.textContent = 'Copy'; }, 1700);
-    });
-  }
-
-  /* cursor ring — follows mouse with lag */
-  const cursor = document.getElementById('cursor');
-  if (cursor && !reduced && matchMedia('(hover: hover)').matches) {
-    let mx = -99, my = -99, cx = -99, cy = -99, visible = false;
-    document.addEventListener('mousemove', e => {
-      mx = e.clientX; my = e.clientY;
-      if (!visible) { cursor.style.opacity = '0.65'; visible = true; }
-    });
-    document.addEventListener('mouseleave', () => { cursor.style.opacity = '0'; visible = false; });
-    document.querySelectorAll('a, button, .demo-canvas').forEach(el => {
-      el.addEventListener('mouseenter', () => cursor.classList.add('big'));
-      el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
-    });
-    (function loop() {
-      cx += (mx - cx) * 0.13;
-      cy += (my - cy) * 0.13;
-      cursor.style.left = cx + 'px';
-      cursor.style.top = cy + 'px';
-      requestAnimationFrame(loop);
-    })();
-  }
-})();
-</script>
-
-<script>
-/* ---- Research demo canvases ---- */
-(function () {
-  'use strict';
-  var dpr = window.devicePixelRatio || 1;
-
-  function mkCanvas(id) {
-    var c = document.getElementById(id);
-    if (!c) return null;
-    var W = c.clientWidth, H = c.clientHeight;
-    if (!W || !H) return null;
-    c.width = Math.round(W * dpr);
-    c.height = Math.round(H * dpr);
-    var ctx = c.getContext('2d');
-    ctx.scale(dpr, dpr);
-    return { c: c, x: ctx, W: W, H: H };
-  }
-
-  /* ---- Cross-Modal Embedding Space ---- */
-  function initEmbed() {
-    var s = mkCanvas('canvas-emb');
-    if (!s) return;
-    var c = s.c, ctx = s.x, W = s.W, H = s.H;
-
-    /* deterministic fractional positions */
-    var heF = [
-      [0.12,0.32],[0.18,0.52],[0.08,0.65],[0.22,0.42],[0.15,0.72],
-      [0.25,0.60],[0.10,0.44],[0.20,0.28],[0.14,0.56],[0.28,0.70],
-      [0.07,0.48],[0.19,0.37],[0.23,0.63],[0.11,0.76],[0.17,0.46],
-      [0.21,0.68],[0.13,0.30],[0.26,0.54]
-    ];
-    var rnaF = [
-      [0.88,0.42],[0.82,0.58],[0.92,0.68],[0.78,0.35],[0.85,0.74],
-      [0.75,0.52],[0.90,0.45],[0.80,0.30],[0.86,0.60],[0.72,0.72],
-      [0.93,0.38],[0.81,0.65],[0.76,0.55],[0.89,0.78],[0.83,0.42],
-      [0.79,0.68],[0.87,0.33],[0.74,0.48]
-    ];
-    /* mixed end positions */
-    function midX(fx) { return 0.28 + fx * 0.44; }
-    function midY(fy) { return 0.1 + fy * 0.8; }
-    var heE = heF.map(function(p){return[midX(p[0]),midY(p[1])];});
-    var rnaE = rnaF.map(function(p){return[midX((p[0]-0.72)*1.4),midY(p[1])];});
-
-    var DRIFT = 80, MATCH_S = 95, HOLD = 160, TOTAL = 215;
-    var pairs = [0, 3, 7, 11, 15];
-    var t = 0, raf = null;
-
-    function lerp(a,b,t){return a+(b-a)*t;}
-    function ease(t){return t<.5?2*t*t:-1+(4-2*t)*t;}
-
-    function restart() { t = 0; }
-
-    function draw() {
-      ctx.fillStyle = '#0d0c0a'; ctx.fillRect(0,0,W,H);
-      /* grid */
-      ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 0.5;
-      for (var g=0;g<=4;g++){
-        ctx.beginPath();ctx.moveTo(g/4*W,0);ctx.lineTo(g/4*W,H);ctx.stroke();
-        ctx.beginPath();ctx.moveTo(0,g/4*H);ctx.lineTo(W,g/4*H);ctx.stroke();
-      }
-
-      var driftE = ease(Math.min(1, t/DRIFT));
-      var fade = t > HOLD ? Math.max(0, 1-(t-HOLD)/(TOTAL-HOLD)) : 1;
-
-      /* match lines */
-      if (t > MATCH_S) {
-        var mT = (t - MATCH_S) / (HOLD - MATCH_S - 10);
-        pairs.forEach(function(pi, li) {
-          var lt = Math.max(0, Math.min(1, (mT - li*0.18) / 0.18));
-          if (!lt) return;
-          var hx = lerp(heF[pi][0], heE[pi][0], driftE)*W;
-          var hy = lerp(heF[pi][1], heE[pi][1], driftE)*H;
-          var rx = lerp(rnaF[pi][0], rnaE[pi][0], driftE)*W;
-          var ry2 = lerp(rnaF[pi][1], rnaE[pi][1], driftE)*H;
-          ctx.globalAlpha = lt * fade * 0.55;
-          ctx.strokeStyle = '#c8b450'; ctx.lineWidth = 0.9;
-          ctx.setLineDash([3,4]);
-          ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(rx,ry2); ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.globalAlpha = 1;
-        });
-      }
-
-      /* H&E dots */
-      heF.forEach(function(p, i) {
-        var ex = lerp(p[0], heE[i][0], driftE)*W;
-        var ey = lerp(p[1], heE[i][1], driftE)*H;
-        var matched = t > MATCH_S && pairs.indexOf(i) >= 0;
-        ctx.globalAlpha = fade * 0.88;
-        ctx.beginPath(); ctx.arc(ex, ey, matched?4.5:3, 0, Math.PI*2);
-        ctx.fillStyle = matched ? '#e8566f' : '#a81f3a'; ctx.fill();
-        if (matched) {
-          ctx.strokeStyle = '#e8566f'; ctx.lineWidth = 1;
-          ctx.globalAlpha = fade * 0.28; ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-      });
-
-      /* RNA dots */
-      rnaF.forEach(function(p, i) {
-        var ex = lerp(p[0], rnaE[i][0], driftE)*W;
-        var ey = lerp(p[1], rnaE[i][1], driftE)*H;
-        var matched = t > MATCH_S && pairs.indexOf(i) >= 0;
-        ctx.globalAlpha = fade * 0.88;
-        ctx.beginPath(); ctx.arc(ex, ey, matched?4.5:3, 0, Math.PI*2);
-        ctx.fillStyle = matched ? '#2bbfb0' : '#0d7a6e'; ctx.fill();
-        if (matched) {
-          ctx.strokeStyle = '#2bbfb0'; ctx.lineWidth = 1;
-          ctx.globalAlpha = fade * 0.28; ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-      });
-
-      /* legend */
-      ctx.font = '7px monospace'; ctx.globalAlpha = Math.min(fade, 0.55);
-      ctx.fillStyle = '#e8566f'; ctx.fillText('H&E tiles', 7, H-9);
-      ctx.fillStyle = '#2bbfb0'; ctx.fillText('RNA expr.', W-62, H-9);
-      ctx.globalAlpha = 1;
-
-      t++;
-      if (t > TOTAL) restart();
-      raf = requestAnimationFrame(draw);
-    }
-
-    new IntersectionObserver(function (en) {
-      if (en[0].isIntersecting) { if (!raf) { restart(); draw(); } }
-      else { cancelAnimationFrame(raf); raf = null; }
-    }, { threshold: 0.2 }).observe(c);
-    c.addEventListener('click', function() {
-      window.open('public_demo/index.html', '_blank', 'noopener,noreferrer');
-    });
-  }
-
-  requestAnimationFrame(function () {
-    initEmbed();
-  });
-})();
-</script>
+</body>
+</html>
