@@ -17,6 +17,7 @@
 <link rel="preload" href="site/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site/style.css">
 <script src="site/data.js" defer></script>
+<script src="site/visium.js" defer></script>
 <script src="site/main.js" defer></script>
 </head>
 <body>
@@ -127,6 +128,36 @@
       <div class="go">
         <a class="button solid" id="s-open" href="public_demo/index.html">Open the full demo</a>
         <p>These four are clear cases. The demo has all 121 slides, including the ones the model gets wrong, with maps you can zoom into.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="hema" id="visium">
+    <div class="wrap">
+      <header class="head">
+        <h2>Spot the RNA</h2>
+        <p>In spatial transcriptomics, the lab measures RNA at thousands of tiny spots across the tissue. So I can put my model's map right next to the real thing. Drag the line to compare them.</p>
+      </header>
+      <div class="quiz">
+        <div>
+          <div class="sides"><p><b>CCMIL's guess</b>from the image alone</p><p><b>Measured RNA</b>from the lab</p></div>
+          <div class="lightbox"><div class="fit" id="v-fit">
+            <img class="he" id="v-img" alt="Stomach tumour section" loading="lazy">
+            <canvas id="v-model"></canvas><canvas id="v-rna"></canvas>
+            <div class="cut" id="v-cut" role="slider" tabindex="0" aria-label="Move the line between the model's map and the measured RNA" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
+          </div></div>
+        </div>
+        <div class="panel">
+          <div>
+            <p class="big" id="v-line" aria-live="polite"></p>
+            <p id="v-text"></p>
+            <div class="btns" id="v-picks"></div>
+          </div>
+          <div class="ramp"><i></i><p><span>Least inflamed</span><span>Most inflamed</span></p></div>
+          <p class="key">I picked the two clearest of ten public sections. Even here the match is loose (rank correlation about 0.25), and in the others it is weaker or missing. The public images are low resolution, so this is a first look, not proof.</p>
+          <div class="btns"><a class="button" id="v-open" href="public_demo/index.html#/visium/GC3/1">See all ten in the demo</a></div>
+          <p class="key">Tissue and RNA from <a href="https://doi.org/10.1136/gutjnl-2024-332901">Lee et al., Gut 2025</a>.</p>
+        </div>
       </div>
     </div>
   </section>

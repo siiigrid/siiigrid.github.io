@@ -196,6 +196,67 @@
     new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); show(0, true); } }, { threshold: 0.35 }).observe(hits);
   })();
 
+  /* ---------- model map against spatial RNA ---------- */
+  (() => {
+    const V = D.visium, fit = $('v-fit'), img = $('v-img'), cut = $('v-cut'), picks = $('v-picks');
+    const layers = [[$('v-model'), 't'], [$('v-rna'), 's']], K = 1.5;
+    let q = V.sections[0], raf = 0, sweep = 0, at = 50, drag = false;
+    const setCut = (v) => { at = clamp(v, 0, 100); fit.style.setProperty('--cut', at + '%'); cut.setAttribute('aria-valuenow', Math.round(at)); };
+    /* spots pop in as a ring growing out of the centre; p runs from 0 to 1 */
+    const paint = (p) => {
+      const far = Math.hypot(q.w, q.h) / 2;
+      layers.forEach(([c, key]) => {
+        const g = c.getContext('2d');
+        g.clearRect(0, 0, c.width, c.height);
+        for (let i = 0; i < q.x.length; i++) {
+          const d = Math.hypot(q.x[i] - q.w / 2, q.yy[i] - q.h / 2) / far, s = clamp((p * 1.25 - d) / 0.25, 0, 1);
+          if (!s) continue;
+          g.fillStyle = V.lut[q[key][i]];
+          g.beginPath(); g.arc(q.x[i] * K, q.yy[i] * K, q.r * K * s * (1 + 0.9 * Math.sin(Math.PI * s)), 0, 7); g.fill();
+        }
+      });
+    };
+    const stopSweep = () => { cancelAnimationFrame(sweep); sweep = 0; };
+    const play = () => {
+      cancelAnimationFrame(raf); stopSweep(); setCut(50);
+      if (still) { paint(1); return; }
+      const t0 = performance.now();
+      const grow = (t) => { const p = clamp((t - t0) / 1300, 0, 1); paint(p); if (p < 1) raf = requestAnimationFrame(grow); };
+      raf = requestAnimationFrame(grow);
+      /* then the line sweeps across once, so it is clear that it moves */
+      const glide = (t) => {
+        const p = clamp((t - t0 - 1500) / 3200, 0, 1);
+        if (p) setCut(50 + 42 * Math.sin(2 * Math.PI * p * p * (3 - 2 * p)));
+        if (p < 1) sweep = requestAnimationFrame(glide);
+      };
+      sweep = requestAnimationFrame(glide);
+    };
+    const load = (i) => {
+      q = V.sections[i];
+      cancelAnimationFrame(raf); stopSweep();
+      fit.style.setProperty('--ar', q.w / q.h);
+      img.src = `public_demo/img/visium/${q.id}.jpg`;
+      layers.forEach(([c]) => { c.width = q.w * K; c.height = q.h * K; });
+      $('v-line').textContent = q.y ? 'This one is inflamed.' : 'This one is not inflamed.';
+      $('v-text').textContent = `Taken as a whole, CCMIL calls it right. The map shows ${q.x.length.toLocaleString('en')} spots, each coloured by its rank within this section, so red and blue show up in every tumour.`;
+      $('v-open').href = `public_demo/index.html#/visium/${q.id}/${q.m}`;
+      [...picks.children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+    };
+    picks.innerHTML = V.sections.map((s, i) => `<button type="button">${i ? 'Second' : 'First'} tumour</button>`).join('');
+    picks.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { load([...picks.children].indexOf(b)); play(); } });
+    const move = (e) => { const r = fit.getBoundingClientRect(); setCut((e.clientX - r.left) / r.width * 100); };
+    fit.addEventListener('pointerdown', (e) => { if (e.button) return; drag = true; stopSweep(); fit.setPointerCapture(e.pointerId); move(e); });
+    fit.addEventListener('pointermove', (e) => { if (drag) move(e); });
+    ['pointerup', 'pointercancel'].forEach((n) => fit.addEventListener(n, () => { drag = false; }));
+    cut.addEventListener('keydown', (e) => {
+      const to = { ArrowLeft: at - 5, ArrowDown: at - 5, ArrowRight: at + 5, ArrowUp: at + 5, Home: 0, End: 100 }[e.key];
+      if (to !== undefined) { e.preventDefault(); stopSweep(); setCut(to); }
+    });
+    document.querySelector('.ramp i').style.background = `linear-gradient(90deg, ${V.lut.join(',')})`;
+    load(0);
+    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); play(); } }, { threshold: 0.45 }).observe(fit);
+  })();
+
   /* ---------- game 2: find the nuclei, then name them ---------- */
   (() => {
     const N = D.nuclei, cv = $('n-canvas'), ctx = cv.getContext('2d'), body = $('n-body'), field = cv.parentElement, timer = $('n-timer');
