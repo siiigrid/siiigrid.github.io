@@ -76,7 +76,10 @@
       </header>
 
       <div class="quiz" id="quiz">
-        <div class="lightbox"><div class="fit" id="q-fit"><img class="he" id="q-img" alt="Slide to classify"><img class="map" id="q-map" alt=""></div></div>
+        <div>
+          <div class="lightbox"><div class="fit" id="q-fit"><img class="he" id="q-img" alt="Slide to classify"><img class="map" id="q-map" alt=""></div></div>
+          <p class="key" id="q-key">Red patches look inflamed to the model, blue ones don't. Its final call comes from the whole slide.</p>
+        </div>
         <div class="panel">
           <div class="score" id="q-score">
             <p><span>You</span><i></i><i></i><i></i><i></i><i></i></p>
@@ -131,8 +134,8 @@
   <section class="eosin" id="nuclei">
     <div class="wrap">
       <header class="head">
-        <h2>Find the nuclei</h2>
-        <p>The dark blobs are cell nuclei. Counting them by hand is slow, so we built Dual-CellNucDETR to do it. You have 20 seconds.</p>
+        <h2>Find it, name it</h2>
+        <p>The dark blobs are cell nuclei. Finding them and working out which cells they belong to is slow by hand, so we built Dual-CellNucDETR to do both. Now you try.</p>
       </header>
 
       <div class="count">
@@ -151,7 +154,7 @@
           <p>M. Ysern*, <b>S. Vila-Bagaria*</b>, O. Pina, V. Vilaplana (*equal contribution)</p>
           <p>MICCAI 2026, COMPAYL workshop</p>
         </article>
-        <p class="aside">It finds nuclei in small tiles, then names each cell type by looking at the whole picture. We use it on endometrial tissue in <a href="https://ics.gencat.cat/ca/detall/noticia/DigipatICS">DigiPatICS</a>.</p>
+        <p class="aside">It works in the same two steps as the game: it finds nuclei in small tiles, then names each cell type by looking at the whole picture. We use it on endometrial tissue in <a href="https://ics.gencat.cat/ca/detall/noticia/DigipatICS">DigiPatICS</a>.</p>
       </div>
     </div>
   </section>

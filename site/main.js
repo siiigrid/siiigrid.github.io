@@ -123,6 +123,7 @@
     function ask() {
       const q = set[k];
       fit.classList.remove('mapped');
+      $('quiz').classList.remove('answered');
       map.removeAttribute('src');
       fit.style.setProperty('--ar', q.w / q.h);
       img.src = slideUrl(q);
@@ -137,6 +138,7 @@
       mine += ok; its += mok;
       mark(you, ok); mark(model, mok);
       fit.classList.add('mapped');
+      $('quiz').classList.add('answered');
       if (fit.getBoundingClientRect().top < 0) fit.parentElement.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
       const verdict = ok ? (mok ? 'You both got it.' : 'You got it. The model didn\'t.') : (mok ? 'The model got this one.' : 'You both missed it.');
       body.innerHTML = `<p class="big">It's ${CLASS[q.y]}. ${verdict}</p>
@@ -194,16 +196,20 @@
     new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); show(0, true); } }, { threshold: 0.35 }).observe(hits);
   })();
 
-  /* ---------- game 2: find the nuclei ---------- */
+  /* ---------- game 2: find the nuclei, then name them ---------- */
   (() => {
     const N = D.nuclei, cv = $('n-canvas'), ctx = cv.getContext('2d'), body = $('n-body'), field = cv.parentElement, timer = $('n-timer');
     const REACH = 12, SECONDS = 20, TW = 210, TH = TW * N.h / N.w;
-    const TILES = [[400, 330], [30, 20], [230, 180], [440, 40], [20, 330]];
+    const TILES = [[30, 20], [230, 180], [20, 330], [440, 40]];
+    const ASK = 8, WIDE = 380;
     const COLOR = { n: '#3dff14', i: '#ff6f00', c: '#00e5ff', x: '#ff073a' };
     const NAME = { n: 'Tumour cells', i: 'Immune cells', c: 'Connective tissue', x: 'Dead cells' };
+    const ONE = { n: 'a tumour cell', i: 'an immune cell', c: 'connective tissue' };
+    const HINT = { n: ['Tumour cell', 'Large and paler, often with a dot inside'], i: ['Immune cell', 'Small, round and dark'], c: ['Connective tissue', 'Long and thin'] };
     const FULL = { x: 0, y: 0, w: N.w };
     const pic = new Image();
     let round = 0, cam = { ...FULL }, mode = 'ready', inside = [], hits = new Set(), misses = [], layer = 'model', shown = 0, clock = 0, busy = false, ticker = 0;
+    let played = false, found = [0, 0, 0], asked = [], at = 0, named = [0, 0], open = false;
 
     const view = () => ({ s: cv.width / cam.w, x: cam.x, y: cam.y });
     const dot = (p, r, fill, stroke, lw) => {
@@ -225,6 +231,10 @@
           ctx.strokeStyle = '#21194a'; ctx.lineWidth = 6 * cv.width / 1352; ctx.stroke();
         });
       }
+      if (mode === 'name') asked.forEach((q, i) => {
+        if (i < at || (i === at && open)) dot(q.p, 20, COLOR[q.p[2]], '#21194a', 5);
+        if (i === at) { dot(q.p, 58, null, '#21194a', 15); dot(q.p, 58, null, '#fff', 7); }
+      });
       if (mode === 'all') {
         const [tx, ty] = TILES[round % TILES.length], cx = tx + TW / 2, cy = ty + TH / 2;
         N[layer].forEach((p) => { if (Math.hypot(p[0] - cx, p[1] - cy) <= shown) dot(p, 13, COLOR[p[2]], '#21194a', 3); });
@@ -242,23 +252,23 @@
     const fly = (to, ms) => { const a = { ...cam }; return tween(ms, (t) => { for (const q of ['x', 'y', 'w']) cam[q] = a[q] + (to[q] - a[q]) * t; }); };
     const fits = (p) => { const [x, y] = TILES[round % TILES.length]; return p[0] >= x + 3 && p[0] <= x + TW - 3 && p[1] >= y + 3 && p[1] <= y + TH - 3; };
 
-    /* greedy one-to-one matching, closest pairs first */
+    /* greedy one-to-one matching, closest pairs first; returns prediction index -> reference index */
     const match = (P, G) => {
-      const pairs = [], a = new Set(), b = new Set();
+      const pairs = [], a = new Map(), b = new Set();
       P.forEach((p, i) => G.forEach((g, j) => { const d = Math.hypot(p[0] - g[0], p[1] - g[1]); if (d <= REACH) pairs.push([d, i, j]); }));
-      pairs.sort((m, n) => m[0] - n[0]).forEach(([, i, j]) => { if (!a.has(i) && !b.has(j)) { a.add(i); b.add(j); } });
-      return a.size;
+      pairs.sort((m, n) => m[0] - n[0]).forEach(([, i, j]) => { if (!a.has(i) && !b.has(j)) { a.set(i, j); b.add(j); } });
+      return a;
     };
 
     function ready() {
       mode = 'ready';
-      body.innerHTML = `<p class="big">Click or tap every nucleus you can see.</p>
-        <p>We'll zoom into one small tile. A click counts if it lands within ${REACH} pixels of a nucleus, the same rule we used in the paper.</p>
+      body.innerHTML = `<p class="big">First, click or tap every nucleus you can see.</p>
+        <p>You get ${SECONDS} seconds on one small tile. A click counts if it lands within ${REACH} pixels of a nucleus, the same rule we used in the paper. Then we circle eight nuclei and you name them.</p>
         <div class="btns"><button type="button" data-a="start">Start</button><button type="button" data-a="skip">Just show me the model</button></div>`;
     }
     async function start() {
       if (busy) return;
-      busy = true;
+      busy = true; played = true;
       const [x, y] = TILES[round % TILES.length];
       inside = N.expert.filter(fits); hits = new Set(); misses = [];
       mode = 'ready';
@@ -278,15 +288,68 @@
       if (mode !== 'play') return;
       cancelAnimationFrame(ticker);
       mode = 'done'; field.classList.remove('live'); timer.hidden = true; draw();
-      const P = N.model.filter(fits), m = match(P, inside), n = inside.length;
+      const P = N.model.filter(fits), m = match(P, inside).size, n = inside.length;
       const f1 = (tp, extra) => (2 * tp / (tp + extra + n)).toFixed(2);
-      const h = hits.size, line = h >= m ? 'You kept up with the model.' : h > n / 2 ? 'Good eyes.' : h ? 'It\'s harder than it looks.' : 'Not a single one!';
+      const h = hits.size;
+      found = [h, m, n];
+      const line = h >= m ? 'You kept up with the model.' : h > n / 2 ? 'Good eyes.' : h ? 'It\'s harder than it looks.' : 'Not a single one!';
       body.innerHTML = `<p class="big">${line} There were ${n}.</p>
         <table class="vs"><thead><tr><th></th><th>You</th><th>Model</th></tr></thead><tbody>
         <tr><th>Found</th><td>${h}</td><td>${m}</td></tr>
         <tr><th>False alarms</th><td>${misses.length}</td><td>${P.length - m}</td></tr>
         <tr><th>F1 score</th><td>${f1(h, misses.length)}</td><td>${f1(m, P.length - m)}</td></tr></tbody></table>
-        <div class="btns"><button type="button" data-a="all">Zoom out</button><button type="button" data-a="again">Try another tile</button></div>`;
+        <div class="btns"><button type="button" data-a="name">Now name them</button><button type="button" data-a="again">Try another tile</button></div>`;
+      body.querySelector('button').focus({ preventScroll: true });
+    }
+
+    /* stage two: a wider view, because cell type depends on the surroundings */
+    async function name() {
+      if (busy) return;
+      busy = true; mode = 'zoom';
+      const [tx, ty] = TILES[round % TILES.length], vh = WIDE * N.h / N.w;
+      const v = { x: clamp(tx + TW / 2 - WIDE / 2, 0, N.w - WIDE), y: clamp(ty + TH / 2 - vh / 2, 0, N.h - vh), w: WIDE };
+      const said = new Map([...match(N.model, N.expert)].map(([i, j]) => [j, N.model[i][2]]));
+      const pool = { n: [], i: [], c: [] };
+      N.expert.forEach((p, j) => { if (p[0] > v.x + 20 && p[0] < v.x + v.w - 20 && p[1] > v.y + 20 && p[1] < v.y + vh - 20) pool[p[2]].push({ p, model: said.get(j) }); });
+      const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+      Object.values(pool).forEach(mix);
+      const pick = [...pool.n.splice(0, 3), ...pool.c.splice(0, 2), ...pool.i.splice(0, 3)];
+      asked = mix([...pick, ...mix([...pool.n, ...pool.c, ...pool.i]).slice(0, ASK - pick.length)]);
+      at = 0; named = [0, 0]; open = false;
+      body.innerHTML = `<p class="big" id="n-ask"></p><p id="n-said">We've zoomed out a little, because the surroundings help. The model does the same.</p>
+        <div class="types">${Object.keys(HINT).map((k) => `<button type="button" data-c="${k}"><i style="background:${COLOR[k]}"></i><div>${HINT[k][0]}<span>${HINT[k][1]}</span></div></button>`).join('')}</div>`;
+      $('n-ask').textContent = `What is the circled one? 1 of ${ASK}`;
+      if (field.getBoundingClientRect().top < 0) field.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+      await fly(v, 900);
+      mode = 'name'; draw(); busy = false;
+    }
+    async function reply(k) {
+      if (busy || mode !== 'name') return;
+      busy = true; open = true;
+      const q = asked[at], t = q.p[2], types = body.querySelector('.types');
+      named[0] += k === t; named[1] += q.model === t;
+      const model = q.model === t ? 'So did the model.' : q.model ? `The model said ${ONE[q.model] || 'a dead cell'}.` : 'The model didn\'t find this one.';
+      $('n-said').textContent = k === t ? `Yes, ${ONE[t]}. ${model}` : `No, it's ${ONE[t]}. ${q.model === t ? 'The model got it.' : model}`;
+      types.classList.add('wait');
+      types.querySelector(`[data-c=${t}]`).classList.add('yes');
+      if (k !== t) types.querySelector(`[data-c=${k}]`).classList.add('wrong');
+      draw();
+      await new Promise((r) => { setTimeout(r, 1300); });
+      open = false; at++; busy = false;
+      if (at === ASK) { verdict(); return; }
+      types.classList.remove('wait');
+      types.querySelectorAll('button').forEach((b) => { b.className = ''; });
+      $('n-ask').textContent = `What is the circled one? ${at + 1} of ${ASK}`;
+      draw();
+    }
+    function verdict() {
+      const [u, m] = named, line = u > m ? 'You named more than the model.' : u === m ? 'You and the model tie on names.' : u >= ASK / 2 ? 'Not bad for a human.' : 'Naming is the hard part.';
+      draw();
+      body.innerHTML = `<p class="big">${line}</p>
+        <table class="vs"><thead><tr><th></th><th>You</th><th>Model</th></tr></thead><tbody>
+        <tr><th>Found, of ${found[2]}</th><td>${found[0]}</td><td>${found[1]}</td></tr>
+        <tr><th>Named right, of ${ASK}</th><td>${u}</td><td>${m}</td></tr></tbody></table>
+        <div class="btns"><button type="button" data-a="all">See all of them</button><button type="button" data-a="again">Play again</button></div>`;
       body.querySelector('button').focus({ preventScroll: true });
     }
     function legend() {
@@ -305,12 +368,14 @@
       busy = false;
     }
     body.addEventListener('click', (e) => {
-      const a = e.target.closest('button')?.dataset.a;
+      const pressed = e.target.closest('button'), a = pressed?.dataset.a;
+      if (pressed?.dataset.c) { reply(pressed.dataset.c); return; }
       if (!a || busy) return;
       if (a === 'start') start();
       else if (a === 'skip' || a === 'all') all();
       else if (a === 'stop') stop();
-      else if (a === 'again') { if (hits.size || misses.length || mode === 'done') round++; hits = new Set(); misses = []; start(); }
+      else if (a === 'name') name();
+      else if (a === 'again') { if (played) round++; hits = new Set(); misses = []; start(); }
       else { layer = a; legend(); draw(); body.querySelector(`[data-a=${a}]`).focus({ preventScroll: true }); }
     });
     cv.addEventListener('pointerdown', (e) => {
