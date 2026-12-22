@@ -202,7 +202,7 @@
     const REACH = 12, SECONDS = 20, TW = 210, TH = TW * N.h / N.w;
     const TILES = [[30, 20], [230, 180], [20, 330], [440, 40]];
     const ASK = 8, WIDE = 380;
-    const COLOR = { n: '#3dff14', i: '#ff6f00', c: '#00e5ff', x: '#ff073a' };
+    const COLOR = { n: '#ff4d5e', i: '#8ccbff', c: '#ffdf80', x: '#ffffff' };
     const NAME = { n: 'Tumour cells', i: 'Immune cells', c: 'Connective tissue', x: 'Dead cells' };
     const ONE = { n: 'a tumour cell', i: 'an immune cell', c: 'connective tissue' };
     const HINT = { n: ['Tumour cell', 'Large and paler, often with a dot inside'], i: ['Immune cell', 'Small, round and dark'], c: ['Connective tissue', 'Long and thin'] };
