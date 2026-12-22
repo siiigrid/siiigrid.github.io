@@ -188,8 +188,9 @@ h1 { font-size: clamp(2.75rem, 5.7vw, 5.5rem); font-weight: 800; font-stretch: 1
 .papers article p, .aside { font-size: 1rem; }
 
 /* search by case */
-.search { background: var(--glass); padding-block: clamp(56px, 7vw, 104px); }
+.search { overflow-x: clip; background: var(--glass); padding-block: clamp(56px, 7vw, 104px); }
 .match { display: grid; gap: 32px clamp(24px, 4vw, 56px); }
+.match > * { min-width: 0; }
 .match img { mix-blend-mode: multiply; filter: brightness(1.06); width: 100%; height: 100%; object-fit: contain; }
 .query .frame { height: min(72vw, 400px); }
 .query figcaption { margin-top: 12px; font-weight: 640; }
