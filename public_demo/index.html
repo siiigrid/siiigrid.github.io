@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histology-to-RNA Search</title>
+<meta name="description" content="Interactive demo of CCMIL: from an H&amp;E slide of gastric cancer to reference patients with matching 10-gene immune RNA profiles. Precomputed on public data (TCGA-STAD and GEO GSE251950).">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='8' fill='%23C44E52'/%3E%3Ccircle cx='21' cy='16' r='8' fill='%234C72B0' fill-opacity='.85'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#explore">Skip to the demo</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="#top" aria-label="Back to top"><span class="brand-dot infl"></span><span class="brand-dot non"></span>Histology-to-RNA search</a>
+    <nav aria-label="Sections">
+      <a href="#explore">Demo</a>
+      <a href="#how">How it works</a>
+      <a href="#data">Data &amp; caveats</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <p class="eyebrow">Gastric cancer · computational pathology · interactive demo</p>
+    <h1>From an H&amp;E slide to reference patients with matching&nbsp;RNA</h1>
+    <p class="lead">Gastric tumours of the <em>inflamed</em> class, defined by a 10-gene RNA signature, may respond better to immunotherapy, but few hospitals can measure the signature. CCMIL reads a routine whole-slide image instead. It calls the class, maps where in the tissue it sees inflammation, and finds the reference patients whose sequenced tumours look most like this one, each with its measured RNA.</p>
+    <ul class="outputs" aria-label="What the model returns">
+      <li><span class="o-num">1</span><span><strong>Class call</strong> inflamed or non-inflamed, at a threshold fixed on TCGA</span></li>
+      <li><span class="o-num">2</span><span><strong>Search by case</strong> the five nearest TCGA patients and their measured 10-gene profiles</span></li>
+      <li><span class="o-num">3</span><span><strong>Inflamedness map</strong> each tissue patch placed between the non-inflamed and the inflamed RNA profiles</span></li>
+    </ul>
+    <p class="fine">All results are precomputed on public data and nothing is uploaded. This is a research demo, not a medical device.</p>
+  </section>
+
+  <section id="explore" class="explore wrap" aria-label="Interactive demo">
+    <aside class="picker" aria-label="Choose a slide">
+      <div class="tabs" role="tablist" aria-label="Dataset">
+        <button role="tab" id="tab-tcga" aria-controls="list" aria-selected="true" data-set="tcga">TCGA held-out <span class="count" id="n-tcga"></span></button>
+        <button role="tab" id="tab-visium" aria-controls="list" aria-selected="false" data-set="visium">Public Visium <span class="count" id="n-visium"></span></button>
+      </div>
+      <p class="set-note" id="set-note"></p>
+      <div class="filters">
+        <label class="search"><span class="sr">Search by case ID</span>
+          <input id="q" type="search" placeholder="Search case ID" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="seg" role="group" aria-label="Filter by measured class" id="cls-filter">
+          <button data-cls="all" aria-pressed="true">All</button>
+          <button data-cls="1" aria-pressed="false"><i class="dot infl"></i>Inflamed</button>
+          <button data-cls="0" aria-pressed="false"><i class="dot non"></i>Non</button>
+        </div>
+      </div>
+      <div class="list" id="list" role="listbox" aria-label="Slides"></div>
+      <button class="ghost random" id="random" type="button">Random slide</button>
+    </aside>
+
+    <div class="detail" id="detail" aria-live="polite">
+      <div class="detail-head">
+        <div>
+          <p class="kicker" id="d-kicker"></p>
+          <h2 id="d-title"></h2>
+          <p class="meta" id="d-meta"></p>
+        </div>
+        <div class="models">
+          <span class="models-label" id="models-label">TCGA model</span>
+          <div class="pills" role="group" aria-labelledby="models-label" id="pills"></div>
+        </div>
+      </div>
+
+      <div class="top-grid">
+        <div class="card viewer-card">
+          <div class="panels" id="panels"></div>
+          <div class="viewer-tools">
+            <div class="zoom" role="group" aria-label="Zoom">
+              <button type="button" id="z-in" aria-label="Zoom in">+</button>
+              <button type="button" id="z-out" aria-label="Zoom out">−</button>
+              <button type="button" id="z-reset">Fit</button>
+            </div>
+            <label class="opacity">Overlay <input type="range" id="opacity" min="0" max="100" value="70" aria-label="Overlay opacity"></label>
+          </div>
+          <p class="viewer-note" id="viewer-note"></p>
+        </div>
+
+        <div class="side">
+          <div class="card call-card" id="call-card"></div>
+          <div class="card axis-card">
+            <h3>Position on the inflamedness axis</h3>
+            <div id="axis"></div>
+            <p class="note" id="axis-note"></p>
+          </div>
+          <div class="card" id="spatial-card" hidden></div>
+        </div>
+      </div>
+
+      <div class="card search-card">
+        <div class="search-head">
+          <h3>Search by case: the five nearest TCGA patients</h3>
+          <p class="note" id="search-note"></p>
+        </div>
+        <ol class="hits" id="hits"></ol>
+        <div class="vote" id="vote"></div>
+        <div class="profile">
+          <div class="profile-head">
+            <h4>10-gene profile: this patient against the retrieved cases</h4>
+            <div class="legend" id="profile-legend"></div>
+          </div>
+          <div id="profile-chart" class="chart"></div>
+          <p class="note" id="profile-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="how wrap">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>
+        <span class="step-n">1</span>
+        <h3>Tile and embed</h3>
+        <p>The slide is cut into small patches, and a frozen pathology foundation model (CONCH v1) turns each patch into a feature vector.</p>
+      </li>
+      <li>
+        <span class="step-n">2</span>
+        <h3>One space for slides and RNA</h3>
+        <p>CCMIL pools the patches into one slide embedding, with attention conditioned on the histological subtype. A second branch embeds the patient's 10-gene profile (five genes of the inflamed group, five of the non-inflamed group). Training on 299 TCGA slides from 265 patients brings each slide close to its own RNA.</p>
+      </li>
+      <li>
+        <span class="step-n">3</span>
+        <h3>Three read-outs</h3>
+        <p>A classifier gives the class call at a threshold chosen on the TCGA training slides. The nearest RNA embeddings give the search by case. Projecting onto the line between the non-inflamed and inflamed RNA centroids gives the position <i>t</i> (0 and 1 at the two centroids). Scoring each patch on its own gives the map.</p>
+      </li>
+      <li>
+        <span class="step-n">4</span>
+        <h3>New site, no retraining</h3>
+        <p>For images from another centre, a label-free alignment adapts the inputs to the frozen model. It uses only TCGA statistics and the new images themselves: patch features are aligned per tissue cluster, outliers are rejected and the tissue mix is matched, and the slide embeddings are re-centred and rotated into the RNA space. Here it was fitted on the ten Visium sections, without any of their RNA.</p>
+      </li>
+    </ol>
+    <div class="glance" id="glance"></div>
+  </section>
+
+  <section id="data" class="data wrap">
+    <h2>Data &amp; caveats</h2>
+    <div class="cols">
+      <div>
+        <h3>What is shown</h3>
+        <p><strong>TCGA held-out slides.</strong> Gastric adenocarcinoma slides from TCGA-STAD with bulk RNA-seq. The five models come from five-fold cross-validation. Each slide is shown only with the models whose test split held it, so none of those models saw it during training. The reference database for a model is its own TCGA training patients. These slides come from the cohort the model was developed on, so they are held out but not external.</p>
+        <p><strong>Public Visium sections.</strong> Ten sections from nine patients, including one primary–metastasis pair, from an independent study (GEO GSE251950). The measured class is the pseudo-bulk 10-gene score over all spots of a section. Only a low-resolution image (about 3.4&nbsp;µm per pixel, about 14 times coarser than the model's input) is public, so the maps on these sections are exploratory.</p>
+      </div>
+      <div>
+        <h3>How to read it</h3>
+        <ul class="plain">
+          <li>The model was trained on whole slides. A patch map scores each patch as if it were a slide on its own, so the map is a way to look inside the model, not a validated prediction for each patch.</li>
+          <li>Attention shows which patches the model weighs most when it summarises a slide. It is not a map of inflammation.</li>
+          <li>On the Visium sections, both maps colour each spot by its rank within the section. Scores of single patches are only meaningful relative to each other there, and the agreement between the two maps is measured on ranks (Spearman ρ).</li>
+          <li>Gene values are <i>z</i>-scores of log<sub>2</sub> expression: over the 265 TCGA patients for TCGA, and over the nine primary sections for Visium. Visium and bulk RNA-seq differ in scale, so a Visium profile is compared with the retrieved cases by shape only.</li>
+          <li>The external validation of this model, on hospital slides that cannot be shared, is described in the accompanying paper.</li>
+          <li>Research use only. Not for diagnosis or treatment decisions.</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Sources</h3>
+    <ol class="refs">
+      <li>Vila-Bagaria S, Teixidó M, Piñol M, Vilardell F, Montal R, Vilaplana V. Cross-modal contrastive learning for the retrieval of immunotherapy-associated molecular signatures from histopathology. <i>CaPTion, MICCAI 2026 Satellite Events</i>, 2026. (CCMIL)</li>
+      <li>Rodriguez JV, Piñol M, Sorolla MA, et al. Comprehensive immunophenotyping of gastric adenocarcinoma identifies an inflamed class of tumors amenable to immunotherapies. <i>J Immunother Cancer</i> 13(3):e010024, 2025. (10-gene signature)</li>
+      <li>The Cancer Genome Atlas Research Network. Comprehensive molecular characterization of gastric adenocarcinoma. <i>Nature</i> 513:202–209, 2014. Slides and RNA-seq from the NCI Genomic Data Commons, open access.</li>
+      <li>Lee SH, Lee D, Choi J, et al. Spatial dissection of tumour microenvironments in gastric cancers reveals the immunosuppressive crosstalk between CCL2+ fibroblasts and STAT3-activated macrophages. <i>Gut</i> 74(5):714–727, 2025. doi:10.1136/gutjnl-2024-332901. Data: GEO GSE251950.</li>
+      <li>Lu MY, Chen B, Williamson DFK, et al. A visual-language foundation model for computational pathology. <i>Nature Medicine</i> 30:863–874, 2024. (CONCH)</li>
+      <li>Zhang A, Jaume G, Vaidya A, Ding T, Mahmood F. Accelerating data processing and benchmarking of AI models for pathology. arXiv:2502.06750, 2025. (Trident, tissue tiling)</li>
+    </ol>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Images shown here are derived from TCGA-STAD (open access) and GEO GSE251950. No hospital data are included. Model weights and patch features are not distributed with this page.</p>
+    <p class="fine" id="build-info"></p>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<noscript><p class="wrap">This demo needs JavaScript to show the slides and results.</p></noscript>
+<script src="data/demo.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
