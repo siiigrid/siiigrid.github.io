@@ -24,6 +24,7 @@
 
 <nav aria-label="Main">
   <a href="#inflamed">Tumours</a>
+  <a href="#demo">Demo</a>
   <a href="#nuclei">Cells</a>
   <a href="#more">More work</a>
   <a href="#cv">CV</a>
@@ -71,7 +72,7 @@
     <div class="wrap">
       <header class="head">
         <h2>Inflamed or not?</h2>
-        <p>Telling these tumours apart normally takes a 10-gene RNA test. My model CCMIL works from the slide alone. Here are five slides it never saw in training. Can you beat it?</p>
+        <p>Telling these tumours apart normally takes a 10-gene RNA test. My model CCMIL works from the slide alone. It never saw these slides in training, and I picked them from the ones it gets right. So five out of five is a draw. Can you do it?</p>
       </header>
 
       <div class="quiz" id="quiz">
@@ -96,7 +97,33 @@
           <p><b>S. Vila-Bagaria</b>, M. Teixidó, M. Piñol, F. Vilardell, R. Montal, V. Vilaplana</p>
           <p>MIDL 2026, short papers</p>
         </article>
-        <p class="aside">Made with <a href="https://www.irblleida.cat/">IRB Lleida</a>. The <a href="public_demo/index.html">full demo</a> lets you search every slide by its nearest patients.</p>
+        <p class="aside">Made with <a href="https://www.irblleida.cat/">IRB Lleida</a>. The <a href="#demo">demo</a> below comes out of these two papers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="search" id="demo">
+    <div class="wrap">
+      <header class="head">
+        <h2>Find the lookalikes</h2>
+        <p>CCMIL can also search. Give it a slide and it brings back the five patients whose RNA fits best, out of about 240 reference slides. Their genes then stand in for the test nobody ran.</p>
+      </header>
+      <div class="match">
+        <figure class="query">
+          <div class="frame"><img id="s-query" src="public_demo/img/slides/TCGA-BR-4187-01A-01-BS1.jpg" alt="The slide being searched"></div>
+          <figcaption id="s-label">The slide you give it</figcaption>
+        </figure>
+        <div>
+          <ol class="hits" id="s-hits"></ol>
+          <div class="choose">
+            <p>Search with another slide:</p>
+            <div id="s-picks"></div>
+          </div>
+        </div>
+      </div>
+      <div class="go">
+        <a class="button solid" id="s-open" href="public_demo/index.html">Open the full demo</a>
+        <p>These four are clear cases. The demo has all 121 slides, including the ones the model gets wrong, with maps you can zoom into.</p>
       </div>
     </div>
   </section>

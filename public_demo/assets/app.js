@@ -47,8 +47,11 @@
   const thumbOf = (sid) => `img/thumbs/${sid}.jpg`;
 
   // ── state ─────────────────────────────────────────────────────────────────
-  const st = { set: "tcga", id: null, model: 1, layerA: "t", layerB: "score", opacity: 0.7, cls: "all", q: "",
+  const st = { set: "tcga", id: null, model: 1, layerA: "t", layerB: "score", opacity: 0.7, cls: "pick", q: "",
                view: { s: 1, tx: 0, ty: 0 } };
+
+  // clear held-out cases the model gets right, with the model to open them with
+  const PICKS = {"TCGA-CD-5801-01Z-00-DX1": 1, "TCGA-FP-7998-01Z-00-DX1": 4, "TCGA-BR-8588-01Z-00-DX1": 2, "TCGA-BR-4368-01A-01-BS1": 1, "TCGA-BR-8364-01Z-00-DX1": 2, "TCGA-BR-8381-01Z-00-DX1": 2, "TCGA-BR-4187-01A-01-BS1": 1, "TCGA-HU-A4G3-01Z-00-DX1": 5, "TCGA-D7-8573-01Z-00-DX1": 3, "TCGA-D7-8575-01Z-00-DX2": 2, "TCGA-CG-4440-01Z-00-DX1": 1, "TCGA-F1-6177-01Z-00-DX1": 5, "TCGA-HU-A4G6-01Z-00-DX1": 3, "TCGA-CD-8531-01Z-00-DX1": 5, "TCGA-EQ-8122-01A-01-BS1": 3};
 
   // ── tooltip ───────────────────────────────────────────────────────────────
   const tip = $("#tip");
@@ -66,6 +69,7 @@
   $("#n-tcga").textContent = SETS.tcga.ids.length;
   $("#n-visium").textContent = SETS.visium.ids.length;
   const NOTES = {
+    pick: `${Object.keys(PICKS).length} clear cases, picked from the ones the model gets right. Choose All to see every slide.`,
     tcga: "Slides from the TCGA cohort, each shown only with the models that never saw it.",
     visium: "Independent public cohort (GEO GSE251950), low-resolution images. Exploratory.",
   };
@@ -78,26 +82,36 @@
   function switchSet(set) {
     st.set = set;
     document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.set === set)));
-    $("#set-note").textContent = NOTES[set];
     $("#q").value = ""; st.q = "";
+    $("#cls-filter [data-cls=pick]").hidden = set !== "tcga";
+    setCls(set === "tcga" ? "pick" : "all");
+  }
+  function setCls(c) {
+    st.cls = c;
+    $("#cls-filter").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.cls === c)));
+    $("#set-note").textContent = NOTES[c === "pick" ? "pick" : st.set];
     renderList();
   }
-  $("#q").addEventListener("input", (e) => { st.q = e.target.value.trim().toLowerCase(); renderList(); });
+  $("#q").addEventListener("input", (e) => {
+    st.q = e.target.value.trim().toLowerCase();
+    if (st.q && st.cls === "pick") setCls("all"); else renderList();
+  });
   $("#cls-filter").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
-    st.cls = b.dataset.cls;
-    $("#cls-filter").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    renderList();
+    setCls(b.dataset.cls);
   });
   $("#random").addEventListener("click", () => {
     const ids = filtered().filter((i) => i !== st.id);
-    if (ids.length) select(st.set, ids[Math.floor(Math.random() * ids.length)]);
+    if (!ids.length) return;
+    const id = ids[Math.floor(Math.random() * ids.length)];
+    select(st.set, id, st.cls === "pick" ? PICKS[id] : undefined);
   });
   function filtered() {
     const S = SETS[st.set];
     return S.ids.filter((id) => {
       const r = S.get(id);
-      if (st.cls !== "all" && String(r.y) !== st.cls) return false;
+      if (st.cls === "pick") { if (!PICKS[id]) return false; }
+      else if (st.cls !== "all" && String(r.y) !== st.cls) return false;
       if (st.q && !(id.toLowerCase().includes(st.q) || (r.patient || "").toLowerCase().includes(st.q))) return false;
       return true;
     });
@@ -109,10 +123,10 @@
     for (const id of ids) {
       const r = SETS[st.set].get(id);
       const sub = st.set === "tcga"
-        ? [h("i", { class: `dot ${clsKey(r.y)}` }), CLS[r.y], " · ", r.hist || "Unknown"]
-        : [h("i", { class: `dot ${clsKey(r.y)}` }), CLS[r.y], r.metastasis ? " · metastasis" : " · primary"];
+        ? [h("i", { class: `dot ${clsKey(r.y)}` }), CLS[r.y], ", ", (r.hist || "unknown").toLowerCase()]
+        : [h("i", { class: `dot ${clsKey(r.y)}` }), CLS[r.y], r.metastasis ? ", metastasis" : ", primary"];
       list.append(h("button", { class: "item", role: "option", "aria-selected": String(id === st.id), "data-id": id,
-        onclick: () => select(st.set, id), type: "button" },
+        onclick: () => select(st.set, id, st.cls === "pick" ? PICKS[id] : undefined), type: "button" },
         h("span", { class: "th" }, h("img", { src: st.set === "tcga" ? thumbOf(id) : r.thumb, alt: "", loading: "lazy", decoding: "async" })),
         h("span", {}, h("span", { class: "id" }, st.set === "tcga" ? id.slice(0, 12) : `${id}`,
             st.set === "tcga" ? h("span", { class: "tok" }, id.split("-").pop()) : null),
@@ -135,6 +149,7 @@
   function select(set, id, model) {
     if (st.set !== set) switchSet(set);
     const rec = SETS[set].get(id); if (!rec) return;
+    if (st.cls === "pick" && !PICKS[id]) setCls("all");
     const avail = models(rec);
     st.id = id;
     st.model = avail.includes(model) ? model : avail.includes(st.model) ? st.model : avail[0];
@@ -172,7 +187,7 @@
   function render(keepView) {
     const rec = SETS[st.set].get(st.id), M = rec.models[st.model];
     const isT = st.set === "tcga";
-    $("#d-kicker").textContent = isT ? "TCGA-STAD · held-out slide" : "GEO GSE251950 · Visium section · external";
+    $("#d-kicker").textContent = isT ? "Held-out slide from TCGA-STAD" : "External Visium section from GEO GSE251950";
     $("#d-title").textContent = isT ? st.id : `${st.id}${rec.metastasis ? " (metastasis)" : ""}`;
     const meta = $("#d-meta"); meta.innerHTML = "";
     if (isT) {
@@ -367,7 +382,7 @@
     const c = spots.cols, m = st.model, a = c[`a${m}`][i];
     return `<b>Visium spot</b> (rank within this section)<br>Position t, model ${m}: <b>${pc(c[`p_t${m}`][i])}</b><br>` +
       `10-gene score: <b>${pc(c.p_score[i])}</b> (score ${fmtS(c.score[i])})<br>` +
-      `Inflamed genes ${fmtS(c.xin[i])} · non-inflamed ${fmtS(c.xno[i])}<br>Attention: ${a == null ? "–" : "×" + Math.pow(2, a).toFixed(2) + " of uniform"}`;
+      `Inflamed genes ${fmtS(c.xin[i])}, non-inflamed ${fmtS(c.xno[i])}<br>Attention: ${a == null ? "–" : "×" + Math.pow(2, a).toFixed(2) + " of uniform"}`;
   }
 
   // layout and pan / zoom (one view shared by all panels)
@@ -393,6 +408,7 @@
   function applyView() {
     const v = st.view, f = fit;
     for (const p of panels) p.stage.style.transform = `translate(${f.ox + v.tx}px, ${f.oy + v.ty}px) scale(${v.s})`;
+    for (const p of panels) p.viewer.style.touchAction = v.s > 1 ? "none" : "pan-y";   // at fit, a vertical swipe scrolls the page
   }
   function zoomAt(px, py, factor) {
     const v = st.view, f = fit, s1 = Math.min(8, Math.max(1, v.s * factor));
@@ -565,7 +581,7 @@
       svg.append(c);
     }
     const npos = Object.values(VS).filter((r) => r.five.rho > 0).length;
-    el.append(svg, h("p", { class: "note" }, `Spearman ρ between the map and the 10-gene score over the ${rec.n_spots.toLocaleString("en")} spots of this section. The strip shows all ten sections for model ${st.model}, with this section as the dark dot. At this image resolution the agreement is weak; with the five-model mean it is positive in ${npos} of 10 sections.`));
+    el.append(svg, h("p", { class: "note" }, `Spearman ρ between the map and the 10-gene score over the ${rec.n_spots.toLocaleString("en")} spots of this section. The strip shows all ten sections for model ${st.model}, with this section as the large dot. At this image resolution the agreement is weak; with the five-model mean it is positive in ${npos} of 10 sections.`));
     if (!spots) {
       const want = st.id, m = st.model;
       loadSpots(rec).then((sp) => { const b = $("#rho-att"); if (b && st.id === want && st.model === m) b.textContent = `ρ = ${fmt(spearman(sp.cols["a" + m], sp.cols.score), 2)}`; }).catch(() => {});
@@ -623,7 +639,7 @@
     const lg = $("#profile-legend"); lg.innerHTML = "";
     lg.append(h("span", {}, s("svg", { width: 14, height: 14, "aria-hidden": "true" }, s("circle", { cx: 7, cy: 7, r: 4.2, fill: ink })), isT ? "This patient (measured bulk RNA)" : "This section (Visium pseudo-bulk)"),
       h("span", {}, s("svg", { width: 14, height: 14, "aria-hidden": "true" }, s("circle", { cx: 7, cy: 7, r: 5.5, fill: "none", stroke: acc, "stroke-width": 2 })), "Mean of the five retrieved cases"));
-    const W = Math.max(420, box.clientWidth || 700), H = 210, padL = 34, padR = 8, top = 26, bot = 34;
+    const W = Math.max(560, box.clientWidth || 700), H = 210, padL = 34, padR = 8, top = 26, bot = 34;
     const lim = Math.min(3, Math.max(1.5, Math.ceil(Math.max(...meas.map(Math.abs), ...imp.map(Math.abs)) * 2) / 2));
     const n = GENES.length, gapG = 0.6, slots = n + gapG, step = (W - padL - padR) / slots;
     const xg = (i) => padL + (i + 0.5 + (i >= NINF ? gapG : 0)) * step;
@@ -634,8 +650,8 @@
       svg.append(s("text", { x: padL - 6, y: y(v) + 3.5, "text-anchor": "end", class: "axis-text" }, v === 0 ? "0" : fmtS(v, 0)));
     }
     svg.append(s("text", { x: 4, y: top - 12, class: "axis-text" }, "z-score"));
-    svg.append(s("text", { x: (xg(0) + xg(NINF - 1)) / 2, y: top - 12, "text-anchor": "middle", class: "g-group" }, "INFLAMED GENES"));
-    svg.append(s("text", { x: (xg(NINF) + xg(n - 1)) / 2, y: top - 12, "text-anchor": "middle", class: "g-group" }, "NON-INFLAMED GENES"));
+    svg.append(s("text", { x: (xg(0) + xg(NINF - 1)) / 2, y: top - 12, "text-anchor": "middle", class: "g-group" }, "Inflamed genes"));
+    svg.append(s("text", { x: (xg(NINF) + xg(n - 1)) / 2, y: top - 12, "text-anchor": "middle", class: "g-group" }, "Non-inflamed genes"));
     svg.append(s("line", { x1: (xg(NINF - 1) + xg(NINF)) / 2, x2: (xg(NINF - 1) + xg(NINF)) / 2, y1: top - 4, y2: H - bot + 4, class: "grid-line", "stroke-dasharray": "3 3" }));
     GENES.forEach((gname, i) => {
       const gx = xg(i);

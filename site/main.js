@@ -103,19 +103,18 @@
   (() => {
     const fit = $('q-fit'), img = $('q-img'), map = $('q-map'), body = $('q-body');
     const [you, model] = $('q-score').children;
-    const heroIds = D.hero.map((h) => h.id);
-    const pool = D.quiz.filter((q) => !heroIds.some((h) => q.id.startsWith(h)));
-    const right = D.quiz.filter((q) => q.c === q.y).length;
     const ROUNDS = 5;
     let deck = [], set = [], k = 0, mine = 0, its = 0;
 
     const slideUrl = (q) => `public_demo/img/slides/${q.id}.jpg`;
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const deal = () => {
       if (deck.length < ROUNDS) {
-        deck = pool.slice();
-        for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+        /* alternate the classes so every round of five has both */
+        const a = shuffle(D.quiz.filter((q) => !q.y)), b = shuffle(D.quiz.filter((q) => q.y));
+        deck = a.flatMap((q, i) => (b[i] ? [q, b[i]] : [q]));
       }
-      set = deck.splice(0, ROUNDS); k = mine = its = 0;
+      set = shuffle(deck.splice(0, ROUNDS)); k = mine = its = 0;
       document.querySelectorAll('#q-score i').forEach((i) => { i.className = ''; });
     };
     const pct = (z) => clamp((z + 3) / 6, 0, 1) * 100;
@@ -143,16 +142,16 @@
       body.innerHTML = `<p class="big">It's ${CLASS[q.y]}. ${verdict}</p>
         <div class="genes" role="img" aria-label="Measured expression of ten genes compared with the model's estimate">${D.genes.map((n, i) =>
           `<div><span>${n}</span><u><b style="left:${pct(q.z[i])}%"></b><s data-l="${pct(q.e[i])}"></s></u></div>`).join('')}</div>
-        <p class="key">Expression of the ten genes, low to high. The top five go with inflamed tumours, the bottom five with the rest. Dots are what the lab measured. Rings are the model's estimate, averaged from the five most similar patients it found.</p>
+        <p class="key">Expression of the ten genes, low to high. The top five go with inflamed tumours, the bottom five with the rest. Dots are what the lab measured. Rings are the model's estimate, averaged from the five closest reference slides it found.</p>
         <div class="btns"><button type="button" data-next>${k + 1 < ROUNDS ? 'Next slide' : 'See the result'}</button></div>`;
       body.getBoundingClientRect();
       body.querySelectorAll('s').forEach((s) => { s.style.left = s.dataset.l + '%'; });
       body.querySelector('[data-next]').focus({ preventScroll: true });
     }
     function finish() {
-      const line = mine > its ? 'You beat my model.' : mine === its ? 'It\'s a draw.' : 'My model wins this time.';
+      const line = mine === its ? 'Five out of five! It\'s a draw.' : mine >= 3 ? 'Good eye. CCMIL wins this time.' : 'CCMIL wins this time.';
       body.innerHTML = `<p class="big">${line} You ${mine}, CCMIL ${its}.</p>
-        <p>Over all ${D.quiz.length} patients in this set it gets ${right} right. It doesn't replace the RNA test, but it only needs a slide the hospital already has.</p>
+        <p>Remember, I picked these from its good calls. Over all ${D.overall.n} held-out patients it gets ${D.overall.right} right. It doesn't replace the RNA test, but it only needs a slide the hospital already has.</p>
         <div class="btns"><button type="button" data-again>Play five more</button></div>`;
     }
     body.addEventListener('click', (e) => {
@@ -165,6 +164,34 @@
     new IntersectionObserver((es, io) => {
       if (es.some((e) => e.isIntersecting)) { io.disconnect(); deal(); ask(); }
     }, { rootMargin: '900px' }).observe($('quiz'));
+  })();
+
+  /* ---------- search by case ---------- */
+  (() => {
+    const hits = $('s-hits'), picks = $('s-picks'), query = $('s-query');
+    const thumb = (id) => `public_demo/img/thumbs/${id}.jpg`;
+    const cls = (y) => `<b class="${y ? 'hot' : 'cold'}">${y ? 'Inflamed' : 'Not inflamed'}</b>`;
+    const show = (i, move) => {
+      const q = D.search[i];
+      query.src = `public_demo/img/slides/${q.id}.jpg`;
+      $('s-label').innerHTML = `Your slide, measured as ${CLASS[q.y]}`;
+      $('s-open').href = `public_demo/index.html#/tcga/${q.id}/${q.m}`;
+      hits.innerHTML = q.hits.map(([id, y]) => `<li><div class="frame"><img src="${thumb(id)}" alt="Slide ${id}"></div><p>${cls(y)}${id.slice(5, 12)}</p></li>`).join('');
+      [...picks.children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+      if (move && !still) {
+        const from = query.getBoundingClientRect();
+        query.animate([{ opacity: 0 }, { opacity: 1 }], 300);
+        [...hits.children].forEach((li, n) => {
+          const to = li.getBoundingClientRect();
+          li.animate([{ transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px, ${from.top + from.height / 2 - to.top - to.height / 2}px) scale(0.4)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+            { duration: 620, delay: 180 + n * 80, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards' });
+        });
+      }
+    };
+    picks.innerHTML = D.search.map((q, i) => `<button type="button" aria-label="Search with example ${i + 1}, ${CLASS[q.y]}"><img src="${thumb(q.id)}" alt="" loading="lazy"></button>`).join('');
+    picks.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show([...picks.children].indexOf(b), true); });
+    show(0, false);
+    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); show(0, true); } }, { threshold: 0.35 }).observe(hits);
   })();
 
   /* ---------- game 2: find the nuclei ---------- */

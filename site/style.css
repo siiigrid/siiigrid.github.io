@@ -187,6 +187,34 @@ h1 { font-size: clamp(2.75rem, 5.7vw, 5.5rem); font-weight: 800; font-stretch: 1
 .papers h3 { margin-bottom: 8px; }
 .papers article p, .aside { font-size: 1rem; }
 
+/* search by case */
+.search { background: var(--glass); padding-block: clamp(56px, 7vw, 104px); }
+.match { display: grid; gap: 32px clamp(24px, 4vw, 56px); }
+.match img { mix-blend-mode: multiply; filter: brightness(1.06); width: 100%; height: 100%; object-fit: contain; }
+.query .frame { height: min(72vw, 400px); }
+.query figcaption { margin-top: 12px; font-weight: 640; }
+.hits { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.hits .frame { height: clamp(90px, 13vw, 190px); }
+.hits p { margin-top: 10px; font-size: 0.9375rem; line-height: 1.35; }
+.hits b { display: block; }
+.choose { margin-top: 32px; padding-top: 20px; border-top: 1.5px solid var(--table); }
+.choose > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.choose button { width: 92px; height: 72px; padding: 6px; border-color: transparent; background: #fff; }
+.choose button:hover { background: #fff; border-color: var(--ink-2); }
+.choose button[aria-pressed=true] { background: #fff; border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.go { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; margin-top: clamp(32px, 4vw, 52px); }
+.go p { flex: 1 1 300px; max-width: 58ch; }
+.button.solid { background: var(--ink); color: #fff; font-size: 1.25rem; padding: 16px 28px; }
+.button.solid:hover { background: var(--hot); border-color: var(--hot); }
+@media (min-width: 900px) { .match { grid-template-columns: 2fr 3fr; align-items: center; } }
+@media (max-width: 640px) {
+  .hits { grid-template-columns: repeat(6, 1fr); gap: 20px 14px; }
+  .choose > div { flex-wrap: nowrap; }
+  .choose button { flex: 1 1 0; min-width: 0; }
+  .hits li { grid-column: span 2; }
+  .hits li:nth-child(4) { grid-column: 2 / span 2; }
+}
+
 /* game 2 */
 .field { position: relative; border-radius: 10px; overflow: hidden; background: #b98bb5; }
 .field canvas { width: 100%; height: auto; aspect-ratio: 676 / 590; touch-action: manipulation; }
