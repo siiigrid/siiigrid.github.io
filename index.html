@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sígrid Vila Bagaria</title>
-<meta name="description" content="PhD candidate in computational pathology at UPC, Barcelona. Move a lens over a real tumour, or try to beat my models at their own job.">
+<meta name="description" content="PhD candidate in computational pathology at UPC, Barcelona. Interactive research demos, publications and CV.">
 <meta name="theme-color" content="#dfe3ee">
 <link rel="canonical" href="https://sigrid.cat/">
 <link rel="icon" type="image/svg+xml" href="site/icon.svg">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sigrid.cat/">
 <meta property="og:title" content="Sígrid Vila Bagaria">
-<meta property="og:description" content="Computational pathology at UPC, Barcelona. Try to beat my models at their own job.">
+<meta property="og:description" content="Computational pathology at UPC, Barcelona. Interactive research demos, publications and CV.">
 <meta property="og:image" content="https://sigrid.cat/site/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="site/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -73,7 +73,7 @@
     <div class="wrap">
       <header class="head">
         <h2>Inflamed or not?</h2>
-        <p>Telling these tumours apart normally takes a 10-gene RNA test. My model CCMIL works from the slide alone. It never saw these slides in training, and I picked them from the ones it gets right. So five out of five is a draw. Can you do it?</p>
+        <p>Telling inflamed stomach tumours apart normally takes a 10-gene RNA test. My model, CCMIL, works from the stained slide alone, and it never saw these slides in training. Can you match it?</p>
       </header>
 
       <div class="quiz" id="quiz">
@@ -101,7 +101,7 @@
           <p><b>S. Vila-Bagaria</b>, M. Teixidó, M. Piñol, F. Vilardell, R. Montal, V. Vilaplana</p>
           <p>MIDL 2026, short papers</p>
         </article>
-        <p class="aside">Made with <a href="https://www.irblleida.cat/">IRB Lleida</a>. The <a href="#demo">demo</a> below comes out of these two papers.</p>
+        <p class="aside">In collaboration with <a href="https://www.irblleida.cat/">IRB Lleida</a>. The <a href="#demo">demo</a> below is the result of these two papers.</p>
       </div>
     </div>
   </section>
@@ -110,7 +110,7 @@
     <div class="wrap">
       <header class="head">
         <h2>Find the lookalikes</h2>
-        <p>CCMIL can also search. Give it a slide and it brings back the five patients whose RNA fits best, out of about 240 reference slides. Their genes then stand in for the test nobody ran.</p>
+        <p>CCMIL can also search. Give it a slide and it returns the five reference slides, out of about 240, whose RNA profiles match it best. Their measured genes then give an estimate for the new patient.</p>
       </header>
       <div class="match">
         <figure class="query">
@@ -127,7 +127,7 @@
       </div>
       <div class="go">
         <a class="button solid" id="s-open" href="public_demo/index.html">Open the full demo</a>
-        <p>These four are clear cases. The demo has all 121 slides, including the ones the model gets wrong, with maps you can zoom into.</p>
+        <p>The demo has all 121 slides, with the model's right and wrong calls and maps you can zoom into.</p>
       </div>
     </div>
   </section>
@@ -136,11 +136,11 @@
     <div class="wrap">
       <header class="head">
         <h2>Spot the RNA</h2>
-        <p>In spatial transcriptomics, the lab measures RNA at thousands of tiny spots across the tissue. So I can put my model's map right next to the real thing. Drag the line to compare them.</p>
+        <p>In spatial transcriptomics, the lab measures RNA at thousands of tiny spots across the tissue. That lets me compare my model's map directly with the measurement. Drag the line to see both.</p>
       </header>
       <div class="quiz">
         <div>
-          <div class="sides"><p><b>CCMIL's guess</b>from the image alone</p><p><b>Measured RNA</b>from the lab</p></div>
+          <div class="sides"><p><b>CCMIL's prediction</b>from the image alone</p><p><b>Measured RNA</b>from the lab</p></div>
           <div class="lightbox"><div class="fit" id="v-fit">
             <img class="he" id="v-img" alt="Stomach tumour section" loading="lazy">
             <canvas id="v-model"></canvas><canvas id="v-rna"></canvas>
@@ -154,7 +154,7 @@
             <div class="btns" id="v-picks"></div>
           </div>
           <div class="ramp"><i></i><p><span>Least inflamed</span><span>Most inflamed</span></p></div>
-          <p class="key">I picked the two clearest of ten public sections. Even here the match is loose (rank correlation about 0.25), and in the others it is weaker or missing. The public images are low resolution, so this is a first look, not proof.</p>
+          <p class="key">The rank correlation between map and RNA is about 0.25 in these two sections, and ranges from −0.10 to 0.26 across all ten. The public images are low resolution, so these results are exploratory.</p>
           <div class="btns"><a class="button" id="v-open" href="public_demo/index.html#/visium/GC3/1">See all ten in the demo</a></div>
           <p class="key">Tissue and RNA from <a href="https://doi.org/10.1136/gutjnl-2024-332901">Lee et al., Gut 2025</a>.</p>
         </div>
@@ -166,7 +166,7 @@
     <div class="wrap">
       <header class="head">
         <h2>Find it, name it</h2>
-        <p>The dark blobs are cell nuclei. Finding them and working out which cells they belong to is slow by hand, so we built Dual-CellNucDETR to do both. Now you try.</p>
+        <p>The dark blobs are cell nuclei. Finding each one and identifying its cell type is slow by hand, so we built Dual-CellNucDETR to do both. Now you try.</p>
       </header>
 
       <div class="count">
@@ -204,7 +204,7 @@
         </article>
         <article>
           <h3>HER2 in endometrial tissue</h3>
-          <p>Scoring HER2 on whole slides and mapping where in the tissue it appears. Ongoing, and built with clinical use in mind.</p>
+          <p>Scoring HER2 on whole slides and mapping where in the tissue it appears. Ongoing work, aimed at clinical use.</p>
         </article>
         <article>
           <h3>Basketball tracking</h3>
@@ -224,7 +224,7 @@
       <ol class="line">
         <li style="--from:6;--to:8" class="now"><div><h3>PhD, Medical Imaging and Computer Vision</h3><p>UPC, Image Processing Group, since 2025. Supervised by Verónica Vilaplana, funded by a competitive FI-STEP grant.</p></div><i></i></li>
         <li style="--from:5;--to:7"><div><h3>Research engineer</h3><p>UPC, 2024 to 2025. Generative models for prostate MRI in FLUTE.</p></div><i></i></li>
-        <li style="--from:4;--to:6"><div><h3>MSc, Computer Vision</h3><p>Computer Vision Center, UAB, 2023 to 2024. Best student record and best thesis award.</p></div><i></i></li>
+        <li style="--from:4;--to:6"><div><h3>MSc, Computer Vision</h3><p>Computer Vision Center, UAB, 2023 to 2024. Best Student Record Award and Best Master Thesis Award (ACMCV).</p></div><i></i></li>
         <li style="--from:4.17;--to:4.92"><div><h3>Research assistant</h3><p>UPC with MediaPro, March to November 2023. INIREC scholarship.</p></div><i></i></li>
         <li style="--from:3;--to:4"><div><h3>Erasmus+ exchange</h3><p>Chalmers University of Technology, Gothenburg, 2022.</p></div><i></i></li>
         <li style="--from:0;--to:5"><div><h3>BSc, Data Science and Engineering</h3><p>UPC, 2019 to 2023.</p></div><i></i></li>
@@ -243,7 +243,7 @@
       <p class="ask">I'm open to collaborations, and I'd like to do a research stay abroad during my PhD.</p>
       <p class="mail"><a href="mailto:sigrid.vila@upc.edu">sigrid.vila@upc.edu</a></p>
       <div class="btns"><button type="button" id="copy">Copy address</button></div>
-      <p class="credits">Everything you played with uses real data and real, precomputed model output: gastric slides and RNA from TCGA-STAD, and a melanoma image from the PUMA dataset. These are research demos and not for diagnosis.</p>
+      <p class="credits">The interactive sections use real data and precomputed model output: gastric slides and RNA from TCGA-STAD, Visium sections from GEO GSE251950, and a melanoma image from the PUMA dataset. They are research demos, not for diagnosis.</p>
     </div>
   </section>
 </main>

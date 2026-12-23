@@ -27,7 +27,7 @@
   <section class="hero wrap">
     <h1>Histology-to-RNA search</h1>
     <div>
-    <p class="lead">Gastric tumours of the <em>inflamed</em> class, defined by a 10-gene RNA signature, may respond better to immunotherapy, but few hospitals can measure the signature. CCMIL reads a routine whole-slide image instead. It calls the class, maps where in the tissue it sees inflammation, and finds the reference patients whose sequenced tumours look most like this one, each with its measured RNA.</p>
+    <p class="lead">Gastric tumours of the <em>inflamed</em> class, defined by a 10-gene RNA signature, may respond better to immunotherapy, but the signature is costly to measure routinely. CCMIL reads a routine whole-slide image instead. It calls the class, maps where in the tissue it sees inflammation, and finds the reference patients whose RNA profiles match the slide best.</p>
     <p>It is the result of two papers: <a href="../ccmil_miccai2026.pdf">CCMIL</a> (MICCAI 2026, CAPTION workshop) and <a href="../vita_midl2026.pdf">VITA</a> (MIDL 2026, short papers).</p>
     <p class="fine">All results are precomputed on public data and nothing is uploaded. This is a research demo, not a medical device.</p>
     </div>
@@ -45,7 +45,7 @@
           <input id="q" type="search" placeholder="Search case ID" autocomplete="off" spellcheck="false">
         </label>
         <div class="seg" role="group" aria-label="Filter by measured class" id="cls-filter">
-          <button data-cls="pick" aria-pressed="true">Picks</button>
+          <button data-cls="pick" aria-pressed="true">Examples</button>
           <button data-cls="all" aria-pressed="false">All</button>
           <button data-cls="1" aria-pressed="false"><i class="dot infl"></i>Inflamed</button>
           <button data-cls="0" aria-pressed="false"><i class="dot non"></i>Not</button>
@@ -157,7 +157,7 @@
     </div>
     <h3>Sources</h3>
     <ol class="refs">
-      <li>Vila-Bagaria S, Teixidó M, Piñol M, Vilardell F, Montal R, Vilaplana V. Cross-modal contrastive learning for the retrieval of immunotherapy-associated molecular signatures from histopathology. <i>CaPTion, MICCAI 2026 Satellite Events</i>, 2026. (CCMIL)</li>
+      <li>Vila-Bagaria S, Teixidó M, Piñol M, Vilardell F, Montal R, Vilaplana V. Cross-modal contrastive learning for the retrieval of immunotherapy-associated molecular signatures from histopathology. <i>CAPTION, MICCAI 2026 Satellite Events</i>, 2026. (CCMIL)</li>
       <li>Rodriguez JV, Piñol M, Sorolla MA, et al. Comprehensive immunophenotyping of gastric adenocarcinoma identifies an inflamed class of tumors amenable to immunotherapies. <i>J Immunother Cancer</i> 13(3):e010024, 2025. (10-gene signature)</li>
       <li>The Cancer Genome Atlas Research Network. Comprehensive molecular characterization of gastric adenocarcinoma. <i>Nature</i> 513:202–209, 2014. Slides and RNA-seq from the NCI Genomic Data Commons, open access.</li>
       <li>Lee SH, Lee D, Choi J, et al. Spatial dissection of tumour microenvironments in gastric cancers reveals the immunosuppressive crosstalk between CCL2+ fibroblasts and STAT3-activated macrophages. <i>Gut</i> 74(5):714–727, 2025. doi:10.1136/gutjnl-2024-332901. Data: GEO GSE251950.</li>

@@ -69,7 +69,7 @@
   $("#n-tcga").textContent = SETS.tcga.ids.length;
   $("#n-visium").textContent = SETS.visium.ids.length;
   const NOTES = {
-    pick: `${Object.keys(PICKS).length} clear cases, picked from the ones the model gets right. Choose All to see every slide.`,
+    pick: `${Object.keys(PICKS).length} example slides. Choose All to see all ${SETS.tcga.ids.length}.`,
     tcga: "Slides from the TCGA cohort, each shown only with the models that never saw it.",
     visium: "Independent public cohort (GEO GSE251950), low-resolution images. Exploratory.",
   };

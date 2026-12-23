@@ -60,7 +60,8 @@ nav { display: flex; gap: 22px; }
   border: 1.5px solid var(--line-2); background: none; border-radius: 8px; min-height: 36px; padding: 4px 11px; cursor: pointer; font-size: .9375rem; font-weight: 600;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color 140ms, color 140ms, transform 140ms var(--out);
 }
-.seg button { padding-inline: 8px; }
+.seg { gap: 4px; }
+.seg button { padding-inline: 6px; font-size: .875rem; gap: 5px; }
 .seg button:hover, .layers button:hover, .pills button:hover:enabled, .zoom button:hover, .ghost:hover { border-color: var(--ink); }
 .seg button:active, .layers button:active, .pills button:active:enabled, .zoom button:active, .ghost:active { transform: scale(.96); }
 .seg button[aria-pressed="true"], .layers button[aria-pressed="true"], .pills button[aria-pressed="true"] { background: var(--ink); color: var(--hema); border-color: var(--ink); }

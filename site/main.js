@@ -153,7 +153,7 @@
     function finish() {
       const line = mine === its ? 'Five out of five! It\'s a draw.' : mine >= 3 ? 'Good eye. CCMIL wins this time.' : 'CCMIL wins this time.';
       body.innerHTML = `<p class="big">${line} You ${mine}, CCMIL ${its}.</p>
-        <p>Remember, I picked these from its good calls. Over all ${D.overall.n} held-out patients it gets ${D.overall.right} right. It doesn't replace the RNA test, but it only needs a slide the hospital already has.</p>
+        <p>Across all ${D.overall.n} held-out patients, CCMIL gets ${D.overall.right} right. It doesn't replace the RNA test, but it only needs a slide the hospital already has.</p>
         <div class="btns"><button type="button" data-again>Play five more</button></div>`;
     }
     body.addEventListener('click', (e) => {
@@ -238,7 +238,7 @@
       img.src = `public_demo/img/visium/${q.id}.jpg`;
       layers.forEach(([c]) => { c.width = q.w * K; c.height = q.h * K; });
       $('v-line').textContent = q.y ? 'This one is inflamed.' : 'This one is not inflamed.';
-      $('v-text').textContent = `Taken as a whole, CCMIL calls it right. The map shows ${q.x.length.toLocaleString('en')} spots, each coloured by its rank within this section, so red and blue show up in every tumour.`;
+      $('v-text').textContent = `CCMIL classifies this section correctly. The map shows ${q.x.length.toLocaleString('en')} spots, each coloured by its rank within this section, so every section has both red and blue.`;
       $('v-open').href = `public_demo/index.html#/visium/${q.id}/${q.m}`;
       [...picks.children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
     };
@@ -353,7 +353,7 @@
       const f1 = (tp, extra) => (2 * tp / (tp + extra + n)).toFixed(2);
       const h = hits.size;
       found = [h, m, n];
-      const line = h >= m ? 'You kept up with the model.' : h > n / 2 ? 'Good eyes.' : h ? 'It\'s harder than it looks.' : 'Not a single one!';
+      const line = h >= m ? 'You kept up with the model.' : h > n / 2 ? 'Good eyes.' : h ? 'It\'s harder than it looks.' : 'None this time.';
       body.innerHTML = `<p class="big">${line} There were ${n}.</p>
         <table class="vs"><thead><tr><th></th><th>You</th><th>Model</th></tr></thead><tbody>
         <tr><th>Found</th><td>${h}</td><td>${m}</td></tr>
@@ -404,7 +404,7 @@
       draw();
     }
     function verdict() {
-      const [u, m] = named, line = u > m ? 'You named more than the model.' : u === m ? 'You and the model tie on names.' : u >= ASK / 2 ? 'Not bad for a human.' : 'Naming is the hard part.';
+      const [u, m] = named, line = u > m ? 'You named more than the model.' : u === m ? 'You and the model tie on names.' : u >= ASK / 2 ? 'Good work.' : 'Naming is the hard part.';
       draw();
       body.innerHTML = `<p class="big">${line}</p>
         <table class="vs"><thead><tr><th></th><th>You</th><th>Model</th></tr></thead><tbody>
